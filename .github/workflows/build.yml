@@ -92,7 +92,7 @@ jobs:
 
           APP_ID="$REQUESTED_APP_ID"
           if [[ -z "$APP_ID" ]]; then
-            APP_ID="com.eteyondlitle.tyrano.game${GAME_ID}"
+            APP_ID="com.eteyondlitle.tyrano.novelgame${GAME_ID}"
           fi
           if [[ ! "$APP_ID" =~ ^[A-Za-z][A-Za-z0-9_]*(\.[A-Za-z][A-Za-z0-9_]*)+$ ]]; then
             echo "application_id is not a valid Android application ID: $APP_ID" >&2
