@@ -18,6 +18,78 @@ const ANDROID_LOCALES = {
     "pt-br": "values-pt-rBR",
     ja: "values-ja"
 };
+const APP_STRINGS = {
+    "zh-hans": {
+        exit_confirm_title: "退出确认",
+        exit_confirm_message: "当前位于游戏页面。请选择返回启动器或退出应用程序。",
+        return_to_launcher: "返回启动器",
+        exit_app: "退出应用程序",
+        missing_assets_message: "Tyrano Android\\n\\n尚未打包游戏资源。\\n\\n请先在项目根目录执行：\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\n然后重新构建 APK。"
+    },
+    "zh-hant": {
+        exit_confirm_title: "結束確認",
+        exit_confirm_message: "目前位於遊戲頁面。請選擇返回啟動器或結束應用程式。",
+        return_to_launcher: "返回啟動器",
+        exit_app: "結束應用程式",
+        missing_assets_message: "Tyrano Android\\n\\n尚未打包遊戲資源。\\n\\n請在專案根目錄執行：\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\n然後重新建置 APK。"
+    },
+    en: {
+        exit_confirm_title: "Exit confirmation",
+        exit_confirm_message: "You are currently on the game page. Choose whether to return to the launcher or exit the application.",
+        return_to_launcher: "Return to launcher",
+        exit_app: "Exit application",
+        missing_assets_message: "Tyrano Android\\n\\nNo bundled game resources found.\\n\\nPlease run the following commands in the project root:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nThen rebuild the APK."
+    },
+    ja: {
+        exit_confirm_title: "終了の確認",
+        exit_confirm_message: "現在ゲーム画面です。ランチャーに戻るか、アプリケーションを終了するか選択してください。",
+        return_to_launcher: "ランチャーに戻る",
+        exit_app: "アプリケーションを終了",
+        missing_assets_message: "Tyrano Android\\n\\nゲームリソースが同梱されていません。\\n\\nプロジェクトのルートディレクトリで以下を実行してください：\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nその後、APK を再ビルドしてください。"
+    },
+    ko: {
+        exit_confirm_title: "종료 확인",
+        exit_confirm_message: "현재 게임 화면입니다. 런처로 돌아가거나 애플리케이션을 종료할지 선택하세요.",
+        return_to_launcher: "런처로 돌아가기",
+        exit_app: "애플리케이션 종료",
+        missing_assets_message: "Tyrano Android\\n\\n게임 리소스가 포함되지 않았습니다.\\n\\n프로젝트 루트 디렉터리에서 다음 명령을 실행하세요:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\n그다음 APK를 다시 빌드하세요."
+    },
+    ru: {
+        exit_confirm_title: "Подтверждение выхода",
+        exit_confirm_message: "Сейчас открыта страница игры. Выберите, вернуться в лаунчер или выйти из приложения.",
+        return_to_launcher: "Вернуться в лаунчер",
+        exit_app: "Выйти из приложения",
+        missing_assets_message: "Tyrano Android\\n\\nИгровые ресурсы не включены в сборку.\\n\\nВыполните следующие команды в корне проекта:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nЗатем пересоберите APK."
+    },
+    de: {
+        exit_confirm_title: "Beendigung bestätigen",
+        exit_confirm_message: "Sie befinden sich derzeit auf der Spielseite. Wählen Sie, ob Sie zum Launcher zurückkehren oder die Anwendung beenden möchten.",
+        return_to_launcher: "Zum Launcher zurückkehren",
+        exit_app: "Anwendung beenden",
+        missing_assets_message: "Tyrano Android\\n\\nEs sind keine Spielressourcen gebündelt.\\n\\nFühren Sie im Projektstammverzeichnis die folgenden Befehle aus:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nDanach die APK erneut erstellen."
+    },
+    fr: {
+        exit_confirm_title: "Confirmation de sortie",
+        exit_confirm_message: "Vous êtes actuellement sur la page du jeu. Choisissez de revenir au lanceur ou de quitter l'application.",
+        return_to_launcher: "Revenir au lanceur",
+        exit_app: "Quitter l'application",
+        missing_assets_message: "Tyrano Android\\n\\nAucune ressource de jeu n'a été empaquetée.\\n\\nVeuillez exécuter les commandes suivantes à la racine du projet :\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nPuis reconstruisez l'APK."
+    },
+    es: {
+        exit_confirm_title: "Confirmar salida",
+        exit_confirm_message: "Actualmente está en la página del juego. Elija volver al iniciador o salir de la aplicación.",
+        return_to_launcher: "Volver al iniciador",
+        exit_app: "Salir de la aplicación",
+        missing_assets_message: "Tyrano Android\\n\\nNo hay recursos del juego incluidos.\\n\\nEjecute los siguientes comandos en la raíz del proyecto:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nLuego vuelva a compilar el APK."
+    },
+    "pt-br": {
+        exit_confirm_title: "Confirmar saída",
+        exit_confirm_message: "Você está na página do jogo atualmente. Escolha voltar ao iniciador ou sair do aplicativo.",
+        return_to_launcher: "Voltar ao iniciador",
+        exit_app: "Sair do aplicativo",
+        missing_assets_message: "Tyrano Android\\n\\nNenhum recurso do jogo foi incluído.\\n\\nExecute os seguintes comandos na raiz do projeto:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nEm seguida, reconstrua o APK."
+    }
+};
 const DEFAULT_APP_NAME = "Tyrano Android";
 const ANDROID_LAUNCHER_ICON_DIRS = [
     "mipmap-mdpi",
@@ -144,9 +216,15 @@ for (const [language, directory] of Object.entries(ANDROID_LOCALES)) {
     const name = String(titles[language] ?? "").trim()
         || String(titles.en ?? "").trim()
         || DEFAULT_APP_NAME;
+    const appStrings = APP_STRINGS[language] ?? APP_STRINGS["zh-hans"];
+    const strings = [
+        `    <string name="app_name" formatted="false">${escapeXml(name)}</string>`,
+        ...Object.entries(appStrings).map(([key, value]) =>
+            `    <string name="${key}" formatted="false">${escapeXml(value)}</string>`)
+    ];
     const target = path.join(ANDROID_RES_DIR, directory, "strings.xml");
     fs.mkdirSync(path.dirname(target), { recursive: true });
-    const xml = `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name" formatted="false">${escapeXml(name)}</string>\n</resources>\n`;
+    const xml = `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n${strings.join("\n")}\n</resources>\n`;
     fs.writeFileSync(target, xml, "utf8");
 }
 

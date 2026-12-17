@@ -2,12 +2,15 @@ package com.eteyondlitle.tyranoandroid
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.content.Intent
+import android.content.pm.ActivityInfo
 import android.content.res.Configuration
 import android.graphics.Color
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.util.Log
 import android.view.Gravity
 import android.view.View
@@ -31,7 +34,9 @@ class MainActivity : Activity() {
     private lateinit var webView: WebView
     private var customView: View? = null
     private var customViewCallback: WebChromeClient.CustomViewCallback? = null
-    private var currentPageUrl: String = GAME_URL
+    private var currentPageUrl: String = LAUNCHER_URL
+    private var lastBackPressTime = 0L
+    private var exitDialog: AlertDialog? = null
 
     private val assetLoader: WebViewAssetLoader by lazy {
         WebViewAssetLoader.Builder()
@@ -126,6 +131,7 @@ class MainActivity : Activity() {
 
                 override fun onPageFinished(view: WebView, url: String) {
                     currentPageUrl = url
+                    applyPageOrientation(url)
                     hideSystemBars()
                 }
 
@@ -194,8 +200,50 @@ class MainActivity : Activity() {
     }
 
     private fun loadGamePage() {
-        currentPageUrl = GAME_URL
-        webView.loadUrl(GAME_URL)
+        currentPageUrl = LAUNCHER_URL
+        webView.loadUrl(LAUNCHER_URL)
+    }
+
+    private fun currentWebViewUrl(): String =
+        if (::webView.isInitialized) webView.url ?: currentPageUrl else currentPageUrl
+
+    private fun isGamePage(url: String?): Boolean {
+        if (url.isNullOrBlank()) return false
+        return try {
+            val uri = Uri.parse(url)
+            val path = uri.path.orEmpty()
+            uri.host == ASSET_DOMAIN &&
+                (path == "/assets/game.html" || path.endsWith("/game.html"))
+        } catch (_: Exception) {
+            url.contains("game.html", ignoreCase = true)
+        }
+    }
+
+    private fun applyPageOrientation(url: String?) {
+        requestedOrientation = if (isGamePage(url)) {
+            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        } else {
+            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        }
+    }
+
+    private fun returnToLauncher() {
+        lastBackPressTime = 0L
+        currentPageUrl = LAUNCHER_URL
+        applyPageOrientation(LAUNCHER_URL)
+        webView.loadUrl(LAUNCHER_URL)
+    }
+
+    private fun showExitConfirmationDialog() {
+        exitDialog?.dismiss()
+        exitDialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.exit_confirm_title))
+            .setMessage(getString(R.string.exit_confirm_message))
+            .setPositiveButton(getString(R.string.return_to_launcher)) { _, _ -> returnToLauncher() }
+            .setNegativeButton(getString(R.string.exit_app)) { _, _ -> finish() }
+            .setOnCancelListener { lastBackPressTime = 0L }
+            .create()
+        exitDialog?.show()
     }
 
     private fun showMissingAssetsMessage() {
@@ -204,7 +252,7 @@ class MainActivity : Activity() {
             textSize = 16f
             gravity = Gravity.CENTER
             setPadding(32, 32, 32, 32)
-            text = "Tyrano Android\n\n尚未打包游戏资源。\n\n请先在项目根目录执行：\npnpm install --frozen-lockfile\npnpm run prepare:game -- <game_id>\npnpm run android:assets\n\n然后重新构建 APK。"
+            text = getString(R.string.missing_assets_message)
         }
         container.addView(
             message,
@@ -273,6 +321,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        applyPageOrientation(currentWebViewUrl())
         hideSystemBars()
     }
 
@@ -288,9 +337,29 @@ class MainActivity : Activity() {
 
     @Deprecated("Deprecated in Android API; kept for compatibility with the platform back button")
     override fun onBackPressed() {
+        if (exitDialog?.isShowing == true) {
+            exitDialog?.dismiss()
+            lastBackPressTime = 0L
+            return
+        }
+
         if (customView != null) {
             hideCustomView()
-        } else if (::webView.isInitialized && webView.canGoBack()) {
+            return
+        }
+
+        if (isGamePage(currentWebViewUrl())) {
+            val now = SystemClock.elapsedRealtime()
+            if (now - lastBackPressTime <= BACK_PRESS_CONFIRM_WINDOW_MS) {
+                lastBackPressTime = 0L
+                showExitConfirmationDialog()
+            } else {
+                lastBackPressTime = now
+            }
+            return
+        }
+
+        if (::webView.isInitialized && webView.canGoBack()) {
             webView.goBack()
         } else {
             super.onBackPressed()
@@ -298,6 +367,9 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        exitDialog?.dismiss()
+        exitDialog = null
+        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         if (::webView.isInitialized) {
             container.removeView(webView)
             webView.stopLoading()
@@ -311,6 +383,7 @@ class MainActivity : Activity() {
     companion object {
         private const val TAG = "TyranoAndroid"
         private const val ASSET_DOMAIN = "appassets.androidplatform.net"
-        private const val GAME_URL = "https://appassets.androidplatform.net/assets/index.html"
+        private const val LAUNCHER_URL = "https://appassets.androidplatform.net/assets/index.html"
+        private const val BACK_PRESS_CONFIRM_WINDOW_MS = 2500L
     }
 }
