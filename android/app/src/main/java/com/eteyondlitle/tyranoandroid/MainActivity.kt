@@ -45,7 +45,6 @@ class MainActivity : Activity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.statusBarColor = Color.BLACK
         window.navigationBarColor = Color.BLACK
-        hideSystemBars()
 
         container = FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
@@ -64,6 +63,7 @@ class MainActivity : Activity() {
             )
         )
         setContentView(container)
+        hideSystemBars()
 
         if (hasBundledGame()) {
             loadGamePage()
