@@ -392,11 +392,6 @@ async function stagePrepare(id, localSourceArchive, metadata) {
             if ("files" in info || "link" in info) continue;
 
             const content = asar.extractFile(asarPath, packedPath.replace(/^[\\/]/, ""));
-            if (!content.length) {
-                logger.twarn("跳过 ASAR 中的空文件:", relative);
-                skippedCount++;
-                continue;
-            }
 
             fs.mkdirSync(path.dirname(target), { recursive: true });
             fs.writeFileSync(target, content);
