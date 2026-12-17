@@ -62,6 +62,10 @@ android {
     buildFeatures {
         buildConfig = true
     }
+
+    androidResources {
+        ignoreAssetsPattern = "__android_no_asset_ignore__"
+    }
 }
 
 dependencies {
