@@ -12,7 +12,7 @@ const WEBSITE_DIR = path.join(ROOT, "website");
 const METADATA_PATH = path.join(ROOT, "game-metadata.json");
 
 const STAGES = new Set(["all", "metadata", "prepare"]);
-const args = process.argv.slice(2);
+const args = process.argv.slice(2).filter((arg) => arg !== "--");
 const stage = STAGES.has(args[0]) ? args[0] : "all";
 const gameId = STAGES.has(args[0]) ? args[1] : args[0];
 const sourceArchive = STAGES.has(args[0]) ? args[2] : args[1];
