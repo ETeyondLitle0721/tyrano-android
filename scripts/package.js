@@ -208,7 +208,7 @@ function escapeXml(value) {
         .replaceAll("<", "&lt;")
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
-        .replaceAll("'", "&apos;");
+        .replaceAll("'", "\\'");
 }
 
 const titles = game.titles && typeof game.titles === "object" ? game.titles : {};
