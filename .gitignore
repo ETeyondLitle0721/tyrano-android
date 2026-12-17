@@ -13,8 +13,9 @@ game-metadata.json
 /website/*
 !/website/index.html
 !/website/game.html
-/android/app/src/main/assets/site/*
-!/android/app/src/main/assets/site/.gitkeep
+/android/app/src/main/assets/*
+!/android/app/src/main/assets/.gitkeep
+/android/app/src/main/res/values-*/strings.xml
 
 # Android Studio / Gradle
 /android/.gradle/

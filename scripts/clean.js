@@ -5,14 +5,13 @@ import logger from "./depends/logger.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEBSITE_DIR = path.join(ROOT, "website");
-const ANDROID_SITE_DIR = path.join(
+const ANDROID_ASSETS_DIR = path.join(
     ROOT,
     "android",
     "app",
     "src",
     "main",
-    "assets",
-    "site"
+    "assets"
 );
 const KEEP_WEBSITE_FILES = new Set(["index.html", "game.html"]);
 
@@ -33,8 +32,8 @@ if (fs.existsSync(WEBSITE_DIR)) {
 
 fs.rmSync(path.join(ROOT, "game-metadata.json"), { force: true });
 fs.rmSync(path.join(ROOT, "dist"), { recursive: true, force: true });
-fs.rmSync(ANDROID_SITE_DIR, { recursive: true, force: true });
-fs.mkdirSync(ANDROID_SITE_DIR, { recursive: true });
-fs.writeFileSync(path.join(ANDROID_SITE_DIR, ".gitkeep"), "", "utf8");
+fs.rmSync(ANDROID_ASSETS_DIR, { recursive: true, force: true });
+fs.mkdirSync(ANDROID_ASSETS_DIR, { recursive: true });
+fs.writeFileSync(path.join(ANDROID_ASSETS_DIR, ".gitkeep"), "", "utf8");
 
 logger.tlog("clean", "website 游戏资源、GAME 数据、元数据、Android assets 和 dist 已清理");

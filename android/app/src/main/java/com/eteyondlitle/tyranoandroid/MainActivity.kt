@@ -185,8 +185,8 @@ class MainActivity : Activity() {
 
     private fun hasBundledGame(): Boolean {
         return try {
-            assets.open("site/index.html").use { }
-            assets.open("site/game.html").use { }
+            assets.open("index.html").use { }
+            assets.open("game.html").use { }
             true
         } catch (_: Exception) {
             false
@@ -311,6 +311,6 @@ class MainActivity : Activity() {
     companion object {
         private const val TAG = "TyranoAndroid"
         private const val ASSET_DOMAIN = "appassets.androidplatform.net"
-        private const val GAME_URL = "https://appassets.androidplatform.net/assets/site/index.html"
+        private const val GAME_URL = "https://appassets.androidplatform.net/assets/index.html"
     }
 }

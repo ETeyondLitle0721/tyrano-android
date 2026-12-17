@@ -7,10 +7,10 @@ Android 端只负责提供一个浏览器运行壳，不移植或重写 TyranoSc
 应用通过 AndroidX `WebViewAssetLoader` 从 APK assets 加载：
 
 ```text
-https://appassets.androidplatform.net/assets/site/index.html
+https://appassets.androidplatform.net/assets/index.html
 ```
 
-`website/` 中的 `index.html`、`game.html` 和提取出的 Tyrano 游戏文件会复制到 `android/app/src/main/assets/site/`。WebView 开启 JavaScript、DOM Storage 和媒体自动播放支持；本地文件访问保持关闭。
+`website/` 中的 `index.html`、`game.html` 和提取出的 Tyrano 游戏文件会复制到 `android/app/src/main/assets/`。WebView 开启 JavaScript、DOM Storage 和媒体自动播放支持；本地文件访问保持关闭。
 
 ## 准备游戏资源
 

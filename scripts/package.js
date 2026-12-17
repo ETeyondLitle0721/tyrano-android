@@ -4,7 +4,21 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEBSITE_DIR = path.join(ROOT, "website");
-const ANDROID_SITE_DIR = path.join(ROOT, "android", "app", "src", "main", "assets", "site");
+const ANDROID_ASSETS_DIR = path.join(ROOT, "android", "app", "src", "main", "assets");
+const ANDROID_RES_DIR = path.join(ROOT, "android", "app", "src", "main", "res");
+const ANDROID_LOCALES = {
+    en: "values-en",
+    "zh-hans": "values-zh-rCN",
+    "zh-hant": "values-zh-rTW",
+    ko: "values-ko",
+    ru: "values-ru",
+    de: "values-de",
+    fr: "values-fr",
+    es: "values-es",
+    "pt-br": "values-pt-rBR",
+    ja: "values-ja"
+};
+const DEFAULT_APP_NAME = "Tyrano Android";
 
 function fail(message) {
     console.error(`\n[android:assets] ${message}\n`);
@@ -64,14 +78,34 @@ if (!fs.existsSync(path.join(WEBSITE_DIR, "tyrano", "tyrano.js"))) {
     fail("没有找到 website/tyrano/tyrano.js，游戏引擎文件似乎尚未提取。");
 }
 
-fs.rmSync(ANDROID_SITE_DIR, { recursive: true, force: true });
-fs.mkdirSync(ANDROID_SITE_DIR, { recursive: true });
-fs.cpSync(WEBSITE_DIR, ANDROID_SITE_DIR, {
+fs.rmSync(ANDROID_ASSETS_DIR, { recursive: true, force: true });
+fs.mkdirSync(ANDROID_ASSETS_DIR, { recursive: true });
+fs.cpSync(WEBSITE_DIR, ANDROID_ASSETS_DIR, {
     recursive: true,
     filter(source) {
         return !source.split(path.sep).some((part) => part === ".DS_Store");
     }
 });
+
+function escapeXml(value) {
+    return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&apos;");
+}
+
+const titles = game.titles && typeof game.titles === "object" ? game.titles : {};
+for (const [language, directory] of Object.entries(ANDROID_LOCALES)) {
+    const name = String(titles[language] ?? "").trim()
+        || String(titles.en ?? "").trim()
+        || DEFAULT_APP_NAME;
+    const target = path.join(ANDROID_RES_DIR, directory, "strings.xml");
+    fs.mkdirSync(path.dirname(target), { recursive: true });
+    const xml = `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <string name="app_name" formatted="false">${escapeXml(name)}</string>\n</resources>\n`;
+    fs.writeFileSync(target, xml, "utf8");
+}
 
 let fileCount = 0;
 let totalBytes = 0;
@@ -85,7 +119,7 @@ function countFiles(directory) {
         }
     }
 }
-countFiles(ANDROID_SITE_DIR);
+countFiles(ANDROID_ASSETS_DIR);
 
 function formatBytes(bytes) {
     if (bytes < 1024) return `${bytes} B`;
@@ -95,4 +129,5 @@ function formatBytes(bytes) {
 
 console.log(`[android:assets] 已复制游戏 ${game.id} 的网页资源`);
 console.log(`[android:assets] ${fileCount} 个文件，${formatBytes(totalBytes)}`);
-console.log(`[android:assets] 输出目录：${path.relative(ROOT, ANDROID_SITE_DIR)}`);
+console.log(`[android:assets] 输出目录：${path.relative(ROOT, ANDROID_ASSETS_DIR)}`);
+console.log(`[android:assets] 已生成 ${Object.keys(ANDROID_LOCALES).length} 种语言的应用名称`);

@@ -76,7 +76,8 @@ async function getGameArchiveDownloadInfo(id) {
 
     return {
         id,
-        url: new URL(urlMatch[1], "https://novelgame.jp/").href
+        url: new URL(urlMatch[1], "https://novelgame.jp/").href,
+        icon: `https://novelgame.jp/files/icon/${id}_pwa_icon.png`
     };
 }
 
@@ -191,6 +192,12 @@ function readFileHeader(filePath, length) {
 
 function assertNonEmptyFile(filePath, label) {
     if (fs.statSync(filePath).size === 0) throw new Error(`${label} 下载结果为空: ${filePath}`);
+}
+
+function assertPngFile(filePath, label) {
+    assertNonEmptyFile(filePath, label);
+    const header = readFileHeader(filePath, PNG_SIGNATURE.length);
+    if (!header.equals(PNG_SIGNATURE)) throw new Error(`${label} 不是有效的 PNG 文件: ${filePath}`);
 }
 
 function assertImageFile(filePath, label) {
@@ -396,6 +403,11 @@ async function stagePrepare(id, localSourceArchive, metadata) {
             extractedCount++;
         }
         logger.tlog("asar", `${extractedCount} 个文件已提取到 website/，跳过 ${skippedCount} 个`);
+
+        const iconPath = path.join(WEBSITE_DIR, "icon.png");
+        await downloadFile(metadata.download_info.icon, iconPath);
+        assertPngFile(iconPath, "icon.png");
+        logger.tlog("icon", "ready");
 
         const coverPath = path.join(WEBSITE_DIR, "cover.png");
         await downloadFile(metadata.game_info.cover, coverPath);
