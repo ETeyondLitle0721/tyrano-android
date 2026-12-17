@@ -1,0 +1,19 @@
+{
+  "name": "tyrano-android",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "prepare:game": "node scripts/build.js all",
+    "metadata": "node scripts/build.js metadata",
+    "extract:game": "node scripts/build.js prepare",
+    "android:assets": "node scripts/package.js",
+    "clean": "node scripts/clean.js"
+  },
+  "dependencies": {
+    "@electron/asar": "4.3.4",
+    "axios": "1.22.0",
+    "chalk": "6.0.1",
+    "yauzl": "3.4.0"
+  }
+}

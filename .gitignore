@@ -1,0 +1,23 @@
+node_modules/
+dist/
+game-metadata.json
+*.log
+*.apk
+*.aab
+*.jks
+*.keystore
+*.p12
+/tyrano-release.jks.base64
+
+# Generated game files and APK assets
+/website/*
+!/website/index.html
+!/website/game.html
+/android/app/src/main/assets/site/*
+!/android/app/src/main/assets/site/.gitkeep
+
+# Android Studio / Gradle
+/android/.gradle/
+/android/local.properties
+/android/**/build/
+/android/app/release.keystore
