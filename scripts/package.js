@@ -19,10 +19,51 @@ const ANDROID_LOCALES = {
     ja: "values-ja"
 };
 const DEFAULT_APP_NAME = "Tyrano Android";
+const ANDROID_LAUNCHER_ICON_DIRS = [
+    "mipmap-mdpi",
+    "mipmap-hdpi",
+    "mipmap-xhdpi",
+    "mipmap-xxhdpi",
+    "mipmap-xxxhdpi"
+];
+const LAUNCHER_ICON_NAMES = ["ic_launcher.png", "ic_launcher_round.png"];
 
 function fail(message) {
     console.error(`\n[android:assets] ${message}\n`);
     process.exit(1);
+}
+
+function installLauncherIcon() {
+    const source = path.join(WEBSITE_DIR, "icon.png");
+    if (!fs.existsSync(source)) {
+        fail("website/icon.png 不存在。请先运行 node scripts/build.js prepare <game_id>。");
+    }
+
+    const png = fs.readFileSync(source);
+    if (png.length < 24 || png.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
+        fail("website/icon.png 不是有效的 PNG 文件。");
+    }
+
+    const width = png.readUInt32BE(16);
+    const height = png.readUInt32BE(20);
+    if (width !== height) {
+        fail(`website/icon.png 必须是正方形，当前尺寸为 ${width}x${height}。`);
+    }
+
+    for (const directory of ANDROID_LAUNCHER_ICON_DIRS) {
+        const targetDir = path.join(ANDROID_RES_DIR, directory);
+        fs.mkdirSync(targetDir, { recursive: true });
+        for (const name of LAUNCHER_ICON_NAMES) {
+            fs.rmSync(path.join(targetDir, name), { force: true });
+            fs.writeFileSync(path.join(targetDir, name), png);
+        }
+    }
+
+    for (const name of ["ic_launcher.xml", "ic_launcher_round.xml"]) {
+        fs.rmSync(path.join(ANDROID_RES_DIR, "mipmap-anydpi-v26", name), { force: true });
+    }
+
+    return `${width}x${height}`;
 }
 
 if (!fs.existsSync(path.join(WEBSITE_DIR, "index.html")) ||
@@ -87,6 +128,8 @@ fs.cpSync(WEBSITE_DIR, ANDROID_ASSETS_DIR, {
     }
 });
 
+const launcherIconSize = installLauncherIcon();
+
 function escapeXml(value) {
     return String(value)
         .replaceAll("&", "&amp;")
@@ -131,3 +174,4 @@ console.log(`[android:assets] 已复制游戏 ${game.id} 的网页资源`);
 console.log(`[android:assets] ${fileCount} 个文件，${formatBytes(totalBytes)}`);
 console.log(`[android:assets] 输出目录：${path.relative(ROOT, ANDROID_ASSETS_DIR)}`);
 console.log(`[android:assets] 已生成 ${Object.keys(ANDROID_LOCALES).length} 种语言的应用名称`);
+console.log(`[android:assets] 已使用 icon.png 生成桌面图标（${launcherIconSize}）`);
