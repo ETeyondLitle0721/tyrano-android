@@ -20,7 +20,7 @@ android {
 
     defaultConfig {
         applicationId = System.getenv("APP_ID") ?: "com.eteyondlitle.tyranoandroid"
-        minSdk = 21
+        minSdk = 24
         targetSdk = 36
         versionCode = System.getenv("VERSION_CODE")?.toIntOrNull() ?: 1
         versionName = System.getenv("APP_VERSION") ?: "1.0.0"
