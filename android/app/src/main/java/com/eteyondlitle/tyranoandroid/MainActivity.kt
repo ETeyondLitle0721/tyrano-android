@@ -19,6 +19,7 @@ import android.view.WindowInsets
 import android.view.WindowInsetsController
 import android.view.WindowManager
 import android.webkit.ConsoleMessage
+import android.webkit.JsResult
 import android.webkit.RenderProcessGoneDetail
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -160,6 +161,53 @@ class MainActivity : Activity() {
                     return true
                 }
 
+                override fun onJsAlert(
+                    view: WebView?,
+                    url: String?,
+                    message: String?,
+                    result: JsResult
+                ): Boolean {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle(jsDialogTitle(url))
+                        .setMessage(message ?: "")
+                        .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+                        .setOnCancelListener { result.cancel() }
+                        .show()
+                    return true
+                }
+
+                override fun onJsConfirm(
+                    view: WebView?,
+                    url: String?,
+                    message: String?,
+                    result: JsResult
+                ): Boolean {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle(jsDialogTitle(url))
+                        .setMessage(message ?: "")
+                        .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+                        .setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() }
+                        .setOnCancelListener { result.cancel() }
+                        .show()
+                    return true
+                }
+
+                override fun onJsBeforeUnload(
+                    view: WebView?,
+                    url: String?,
+                    message: String?,
+                    result: JsResult
+                ): Boolean {
+                    AlertDialog.Builder(this@MainActivity)
+                        .setTitle(jsDialogTitle(url))
+                        .setMessage(message ?: "")
+                        .setPositiveButton(android.R.string.ok) { _, _ -> result.confirm() }
+                        .setNegativeButton(android.R.string.cancel) { _, _ -> result.cancel() }
+                        .setOnCancelListener { result.cancel() }
+                        .show()
+                    return true
+                }
+
                 override fun onShowCustomView(
                     view: View,
                     callback: WebChromeClient.CustomViewCallback
@@ -218,6 +266,13 @@ class MainActivity : Activity() {
             url.contains("game.html", ignoreCase = true)
         }
     }
+
+    private fun jsDialogTitle(url: String?): String =
+        if (isGamePage(url ?: currentWebViewUrl())) {
+            getString(R.string.dialog_source_game)
+        } else {
+            getString(R.string.dialog_source_launcher)
+        }
 
     private fun applyPageOrientation(url: String?) {
         requestedOrientation = if (isGamePage(url)) {

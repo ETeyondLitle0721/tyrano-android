@@ -21,6 +21,8 @@ const ANDROID_LOCALES = {
 const APP_STRINGS = {
     "zh-hans": {
         exit_confirm_title: "退出确认",
+        dialog_source_launcher: "来自启动器",
+        dialog_source_game: "来自游戏页面",
         exit_confirm_message: "当前位于游戏页面。请选择返回启动器或退出应用程序。",
         return_to_launcher: "返回启动器",
         exit_app: "退出应用程序",
@@ -28,6 +30,8 @@ const APP_STRINGS = {
     },
     "zh-hant": {
         exit_confirm_title: "結束確認",
+        dialog_source_launcher: "來自啟動器",
+        dialog_source_game: "來自遊戲頁面",
         exit_confirm_message: "目前位於遊戲頁面。請選擇返回啟動器或結束應用程式。",
         return_to_launcher: "返回啟動器",
         exit_app: "結束應用程式",
@@ -35,6 +39,8 @@ const APP_STRINGS = {
     },
     en: {
         exit_confirm_title: "Exit confirmation",
+        dialog_source_launcher: "From launcher",
+        dialog_source_game: "From game page",
         exit_confirm_message: "You are currently on the game page. Choose whether to return to the launcher or exit the application.",
         return_to_launcher: "Return to launcher",
         exit_app: "Exit application",
@@ -42,6 +48,8 @@ const APP_STRINGS = {
     },
     ja: {
         exit_confirm_title: "終了の確認",
+        dialog_source_launcher: "ランチャーから",
+        dialog_source_game: "ゲーム画面から",
         exit_confirm_message: "現在ゲーム画面です。ランチャーに戻るか、アプリケーションを終了するか選択してください。",
         return_to_launcher: "ランチャーに戻る",
         exit_app: "アプリケーションを終了",
@@ -49,6 +57,8 @@ const APP_STRINGS = {
     },
     ko: {
         exit_confirm_title: "종료 확인",
+        dialog_source_launcher: "런처에서",
+        dialog_source_game: "게임 화면에서",
         exit_confirm_message: "현재 게임 화면입니다. 런처로 돌아가거나 애플리케이션을 종료할지 선택하세요.",
         return_to_launcher: "런처로 돌아가기",
         exit_app: "애플리케이션 종료",
@@ -56,6 +66,8 @@ const APP_STRINGS = {
     },
     ru: {
         exit_confirm_title: "Подтверждение выхода",
+        dialog_source_launcher: "Из лаунчера",
+        dialog_source_game: "Со страницы игры",
         exit_confirm_message: "Сейчас открыта страница игры. Выберите, вернуться в лаунчер или выйти из приложения.",
         return_to_launcher: "Вернуться в лаунчер",
         exit_app: "Выйти из приложения",
@@ -63,6 +75,8 @@ const APP_STRINGS = {
     },
     de: {
         exit_confirm_title: "Beendigung bestätigen",
+        dialog_source_launcher: "Vom Launcher",
+        dialog_source_game: "Von der Spielseite",
         exit_confirm_message: "Sie befinden sich derzeit auf der Spielseite. Wählen Sie, ob Sie zum Launcher zurückkehren oder die Anwendung beenden möchten.",
         return_to_launcher: "Zum Launcher zurückkehren",
         exit_app: "Anwendung beenden",
@@ -70,6 +84,8 @@ const APP_STRINGS = {
     },
     fr: {
         exit_confirm_title: "Confirmation de sortie",
+        dialog_source_launcher: "Depuis le lanceur",
+        dialog_source_game: "Depuis la page du jeu",
         exit_confirm_message: "Vous êtes actuellement sur la page du jeu. Choisissez de revenir au lanceur ou de quitter l'application.",
         return_to_launcher: "Revenir au lanceur",
         exit_app: "Quitter l'application",
@@ -77,6 +93,8 @@ const APP_STRINGS = {
     },
     es: {
         exit_confirm_title: "Confirmar salida",
+        dialog_source_launcher: "Desde el iniciador",
+        dialog_source_game: "Desde la página del juego",
         exit_confirm_message: "Actualmente está en la página del juego. Elija volver al iniciador o salir de la aplicación.",
         return_to_launcher: "Volver al iniciador",
         exit_app: "Salir de la aplicación",
@@ -84,6 +102,8 @@ const APP_STRINGS = {
     },
     "pt-br": {
         exit_confirm_title: "Confirmar saída",
+        dialog_source_launcher: "Do iniciador",
+        dialog_source_game: "Da página do jogo",
         exit_confirm_message: "Você está na página do jogo atualmente. Escolha voltar ao iniciador ou sair do aplicativo.",
         return_to_launcher: "Voltar ao iniciador",
         exit_app: "Sair do aplicativo",

@@ -2,6 +2,8 @@
 <resources>
     <string name="app_name" formatted="false">Tyrano Android</string>
     <string name="exit_confirm_title" formatted="false">退出确认</string>
+    <string name="dialog_source_launcher" formatted="false">来自启动器</string>
+    <string name="dialog_source_game" formatted="false">来自游戏页面</string>
     <string name="exit_confirm_message" formatted="false">当前位于游戏页面。请选择返回启动器或退出应用程序。</string>
     <string name="return_to_launcher" formatted="false">返回启动器</string>
     <string name="exit_app" formatted="false">退出应用程序</string>
