@@ -267,6 +267,18 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun isLauncherPage(url: String?): Boolean {
+        if (url.isNullOrBlank()) return false
+        return try {
+            val uri = Uri.parse(url)
+            val path = uri.path.orEmpty()
+            uri.host == ASSET_DOMAIN &&
+                (path == "/assets/index.html" || path.endsWith("/index.html"))
+        } catch (_: Exception) {
+            url.contains("index.html", ignoreCase = true)
+        }
+    }
+
     private fun jsDialogTitle(url: String?): String =
         if (isGamePage(url ?: currentWebViewUrl())) {
             getString(R.string.dialog_source_game)
@@ -275,10 +287,10 @@ class MainActivity : Activity() {
         }
 
     private fun applyPageOrientation(url: String?) {
-        requestedOrientation = if (isGamePage(url)) {
-            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        } else {
-            ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
+        requestedOrientation = when {
+            isGamePage(url) -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            isLauncherPage(url) -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
 
