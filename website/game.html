@@ -438,6 +438,96 @@
                 return { data: JSON.parse(response_text) };
             }
 
+            const TRANS_CACHE_STORAGE_KEY = "novelgame_trans_cache_v1";
+            const TRANS_CACHE_MAX_ENTRIES = 300;
+            const TRANS_CACHE_MAX_CHARS = 2000000;
+            let transCache = loadTransCache();
+
+            function loadTransCache() {
+                try {
+                    const raw = localStorage.getItem(TRANS_CACHE_STORAGE_KEY);
+                    const parsed = raw ? JSON.parse(raw) : null;
+                    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+                } catch (e) {
+                    console.warn("translation cache unavailable", e);
+                    return {};
+                }
+            }
+
+            function hashPayload(payload) {
+                let h1 = 0x811c9dc5;
+                let h2 = 0x01000193;
+                for (let i = 0; i < payload.length; i++) {
+                    const code = payload.charCodeAt(i);
+                    h1 = Math.imul(h1 ^ code, 0x01000193);
+                    h2 = Math.imul(h2 + code, 0x85ebca6b) ^ (h2 >>> 13);
+                }
+                return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
+            }
+
+            function readTransCache(payload) {
+                const hash = hashPayload(payload);
+                const entry = transCache[hash];
+                if (!entry || entry.payload !== payload || !entry.response) return null;
+                return entry.response;
+            }
+
+            function trimTransCache() {
+                for (const [hash, entry] of Object.entries(transCache)) {
+                    if (!entry || typeof entry.payload !== "string" ||
+                        typeof entry.time !== "number" || hashPayload(entry.payload) !== hash) {
+                        delete transCache[hash];
+                    }
+                }
+                const entries = Object.entries(transCache).sort((a, b) => a[1].time - b[1].time);
+                while (entries.length > 0 &&
+                    (entries.length > TRANS_CACHE_MAX_ENTRIES ||
+                        JSON.stringify(transCache).length > TRANS_CACHE_MAX_CHARS)) {
+                    delete transCache[entries.shift()[0]];
+                }
+            }
+
+            function writeTransCache(payload, response) {
+                transCache[hashPayload(payload)] = { payload, response, time: Date.now() };
+                trimTransCache();
+                const serialized = JSON.stringify(transCache);
+                try {
+                    localStorage.setItem(TRANS_CACHE_STORAGE_KEY, serialized);
+                } catch (e) {
+                    console.warn("failed to persist translation cache", e);
+                    const entries = Object.keys(transCache).sort(
+                        (a, b) => transCache[a].time - transCache[b].time
+                    );
+                    for (const key of entries.slice(0, Math.ceil(entries.length / 2))) {
+                        delete transCache[key];
+                    }
+                    try {
+                        localStorage.setItem(TRANS_CACHE_STORAGE_KEY, JSON.stringify(transCache));
+                    } catch (_) {
+                        transCache = {};
+                    }
+                }
+            }
+
+            const postCachedForm = async (url, formdata) => {
+                const payload = url + "|" + formdata.toString();
+                const cached = readTransCache(payload);
+                if (cached) {
+                    console.log("translation cache hit", url);
+                    return cached;
+                }
+
+                const result = await postForm(url, formdata);
+                const data = result?.data?.data;
+                const cacheable = data && !data.err_msg && (
+                    url.indexOf("api_get_trans") >= 0 || data.hit === true
+                );
+                if (cacheable) {
+                    writeTransCache(payload, result);
+                }
+                return result;
+            };
+
             const get_trans = async (work_id, scenario, lang, map_trans) => {
 
                 //そのmapをxmlに変換してサーバーサイドに投げる
@@ -449,18 +539,11 @@
                 formdata.append('lang', lang);
                 formdata.append('map_trans', JSON.stringify(map_trans));
 
-                return await postForm("https://novelgame.jp/trans/api_get_trans", formdata);
+                return await postCachedForm("https://novelgame.jp/trans/api_get_trans", formdata);
 
             }
 
-            let map_cache_trans = {};
-
             const check_trans = async (work_id, scenario, lang) => {
-
-                const key = work_id + "_" + scenario + "_" + lang;
-                if (map_cache_trans[key]) {
-                    return map_cache_trans[key];
-                }
 
                 //そのmapをxmlに変換してサーバーサイドに投げる
                 let trans_obj = {};
@@ -470,11 +553,7 @@
                 formdata.append('scenario', scenario);
                 formdata.append('lang', lang);
 
-                const result = await postForm("https://novelgame.jp/trans/api_check_trans", formdata);
-
-                map_cache_trans[key] = result;
-
-                return result;
+                return await postCachedForm("https://novelgame.jp/trans/api_check_trans", formdata);
 
             }
 
