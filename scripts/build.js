@@ -439,7 +439,12 @@ async function stagePrepare(id, localSourceArchive, metadata) {
 
         let html = fs.readFileSync(templateIndexPath, "utf8");
         html = restoreGamePlaceholder(html);
-        const serialized = JSON.stringify(gameData, null, 4).replace(/</g, "\\u003c");
+        const serialized = JSON.stringify(gameData, null, 4).replace(/</g, "\\u003c").
+            split("\n").map((line, index) => {
+                if (index === 0) return line;
+
+                return " ".repeat(12) + line;
+            });
         html = html.replace("const GAME = {};", () => `const GAME = ${serialized};`);
         fs.writeFileSync(templateIndexPath, html, "utf8");
         logger.tlog("index.html", `GAME.id/work_id=${id} 已注入`);
