@@ -181,13 +181,14 @@
             var map_tap_start = {
                 "EN": "Tap to Start",
                 "ZH-HANS": "点击开始",
-                "ZH-HANT": " 點擊開始",
+                "ZH-HANT": "點擊開始",
                 "KO": "탭하여 시작",
-                "RU": "Нажмите для старта",
+                "RU": "Нажмите, чтобы начать",
                 "DE": "Tippen zum Starten",
                 "FR": "Appuyez pour commencer",
-                "ES": "oca para comenzar",
-                "PT-BR": "Toque para começar"
+                "ES": "Toca para comenzar",
+                "PT-BR": "Toque para começar",
+                "JA": "タップして開始"
             };
 
             //非対応の言語の場合は即座に終了させる
@@ -216,11 +217,25 @@
 
             TYRANO.kag.lang = target_lang;
 
+            var map_back_to_title = {
+                "EN": "Back to Title Screen?",
+                "ZH-HANS": "返回标题画面？",
+                "ZH-HANT": "返回標題畫面？",
+                "KO": "타이틀 화면으로 돌아가시겠습니까?",
+                "RU": "Вернуться на титульный экран?",
+                "DE": "Zurück zum Titelbildschirm?",
+                "FR": "Retourner à l'écran titre?",
+                "ES": "¿Volver a la pantalla de título?",
+                "PT-BR": "Voltar à tela de título?",
+                "JA": "タイトル画面に戻りますか？"
+            };
 
             //タイトルへ戻るの調整
             TYRANO.kag.backTitle = function () {
 
-                let text = "Back to Title Screen?";
+                let text = map_back_to_title[
+                    TYRANO.kag.lang || target_lang
+                ];
 
                 $.confirm(
                     text,

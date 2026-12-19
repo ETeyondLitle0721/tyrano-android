@@ -444,7 +444,7 @@ async function stagePrepare(id, localSourceArchive, metadata) {
             split("\n").map((line, index) => {
                 if (index === 0) return line;
 
-                return " ".repeat(12) + line;
+                return " ".repeat(8) + line;
             }).join("\n")};`);
         fs.writeFileSync(templateIndexPath, html, "utf8");
         logger.tlog("index.html", `GAME.id/work_id=${id} 已注入`);
