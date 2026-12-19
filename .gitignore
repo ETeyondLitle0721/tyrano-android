@@ -24,3 +24,5 @@ game-metadata.json
 /android/local.properties
 /android/**/build/
 /android/app/release.keystore
+
+.vscode

@@ -20,6 +20,14 @@ const sourceArchive = STAGES.has(args[0]) ? args[2] : args[1];
 const languageList = ["en", "zh-hans", "zh-hant", "ko", "ru", "de", "fr", "es", "pt-br", "ja"];
 const protectedWebsiteFiles = new Set(["index.html", "game.html"]);
 
+// 运行时按列表替换 website 中已存在的游戏文件；源文件在脚本运行时读取。
+const FILE_REPLACEMENTS = [
+    {
+        target: path.join("data", "scenario", "novecole.ks"),
+        source: path.join(ROOT, "scripts", "replacements", "novecole.ks")
+    }
+];
+
 function requireGameId(value) {
     if (!value || !/^\d+$/.test(String(value))) {
         throw new Error("用法: node scripts/build.js [all|metadata|prepare] <game_id> [source_archive.zip]");
@@ -421,6 +429,19 @@ async function stagePrepare(id, localSourceArchive, metadata) {
             }
         } else {
             logger.twarn("ASAR 中未找到 data/system/Config.tjs，跳过存储模式修改");
+        }
+
+        for (const { target: relativeTarget, source } of FILE_REPLACEMENTS) {
+            const target = path.join(WEBSITE_DIR, relativeTarget);
+            if (!fs.existsSync(target)) {
+                logger.tdebug("replace", `${relativeTarget} 不存在，跳过`);
+                continue;
+            }
+            if (!fs.existsSync(source)) {
+                throw new Error(`替换源文件不存在: ${source}`);
+            }
+            fs.copyFileSync(source, target);
+            logger.tlog("replace", `${relativeTarget} 已替换`);
         }
 
         const gameData = {

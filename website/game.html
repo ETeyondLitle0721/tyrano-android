@@ -91,7 +91,7 @@
             const params = new URLSearchParams(queryString);
 
             const work_id = params.get('work_id');
-            const target_lang = params.get('lang').toUpperCase();
+            const target_lang = (params.get('lang') || "JA").toUpperCase();
 
             const novecole_map_lang = { "scenes": {}, "charas": {}, "tags": {} };
 
