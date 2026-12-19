@@ -610,7 +610,7 @@
 
         async function checkExternalTranslationSupport() {
             const body = new URLSearchParams({
-                work_id: String(GAME.work_id ?? GAME.id),
+                game_id: String(GAME.id),
                 scenario: "title_screen.ks",
                 lang: "JA",
                 map_trans: TRANS_TEST_MAP
@@ -634,7 +634,7 @@
             const langParam = autoTransSupported ? lang.toUpperCase() : "default";
             const params = new URLSearchParams({
                 lang: langParam,
-                work_id: String(GAME.work_id ?? GAME.id),
+                game_id: String(GAME.game_id ?? GAME.id),
                 "fullscreen": isFullscreen ? "yes" : "no"
             });
             location.replace(`./game.html?${params}`);

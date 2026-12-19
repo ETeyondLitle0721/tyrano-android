@@ -90,7 +90,7 @@
             const queryString = window.location.search;
             const params = new URLSearchParams(queryString);
 
-            const work_id = params.get('work_id');
+            const game_id = params.get('game_id');
             const target_lang = (params.get('lang') || "JA").toUpperCase();
 
             const novecole_map_lang = { "scenes": {}, "charas": {}, "tags": {} };
@@ -353,7 +353,7 @@
                     let trans_obj = {};
 
                     try {
-                        let trans_check = await check_trans(work_id, TYRANO.kag.stat.current_scenario, lang);
+                        let trans_check = await check_trans(game_id, TYRANO.kag.stat.current_scenario, lang);
 
                         if (trans_check.data.data.hit == true) {
                             trans_obj = trans_check.data.data;
@@ -363,14 +363,14 @@
                             _j_loading_svg.show();
 
                             console.log("get_trans payload", {
-                                work_id: work_id,
+                                game_id: game_id,
                                 scenario: TYRANO.kag.stat.current_scenario,
                                 lang: lang,
                                 size: JSON.stringify(map_trans).length,
                                 map_trans: map_trans,
                             });
 
-                            let trans_result = await get_trans(work_id, TYRANO.kag.stat.current_scenario, lang, map_trans);
+                            let trans_result = await get_trans(game_id, TYRANO.kag.stat.current_scenario, lang, map_trans);
                             trans_obj = trans_result.data.data;
 
                             if (trans_obj.err_msg) {
@@ -543,13 +543,13 @@
                 return result;
             };
 
-            const get_trans = async (work_id, scenario, lang, map_trans) => {
+            const get_trans = async (game_id, scenario, lang, map_trans) => {
 
                 //そのmapをxmlに変換してサーバーサイドに投げる
                 let trans_obj = {};
 
                 let formdata = new URLSearchParams(); //クエリパラメータ作成用のクラス
-                formdata.append('work_id', work_id);
+                formdata.append('work_id', game_id);
                 formdata.append('scenario', scenario);
                 formdata.append('lang', lang);
                 formdata.append('map_trans', JSON.stringify(map_trans));
@@ -558,13 +558,13 @@
 
             }
 
-            const check_trans = async (work_id, scenario, lang) => {
+            const check_trans = async (game_id, scenario, lang) => {
 
                 //そのmapをxmlに変換してサーバーサイドに投げる
                 let trans_obj = {};
 
                 let formdata = new URLSearchParams(); //クエリパラメータ作成用のクラス
-                formdata.append('work_id', work_id);
+                formdata.append('game_id', game_id);
                 formdata.append('scenario', scenario);
                 formdata.append('lang', lang);
 

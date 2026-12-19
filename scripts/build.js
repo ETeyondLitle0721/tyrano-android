@@ -446,7 +446,7 @@ async function stagePrepare(id, localSourceArchive, metadata) {
 
         const gameData = {
             id,
-            work_id: id,
+            game_id: id,
             cover: "./cover.png",
             author: metadata.game_info.author ?? "",
             author_id: metadata.game_info.author_id ?? null,
@@ -468,7 +468,7 @@ async function stagePrepare(id, localSourceArchive, metadata) {
                 return " ".repeat(8) + line;
             }).join("\n")};`);
         fs.writeFileSync(templateIndexPath, html, "utf8");
-        logger.tlog("index.html", `GAME.id/work_id=${id} 已注入`);
+        logger.tlog("index.html", `GAME.id=${id} (game_id) 已注入`);
 
         logger.tlog("prepare", "done");
     } finally {
