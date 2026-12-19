@@ -26,7 +26,7 @@ const languageList = ["en", "zh-hans", "zh-hant", "ko", "ru", "de", "fr", "es", 
 const translationLanguages = languageList.filter((language) => language !== "ja");
 const TRANSLATION_CHECK_URL = "https://novelgame.jp/trans/api_check_trans";
 const TRANSLATION_GET_URL = "https://novelgame.jp/trans/api_get_trans";
-const TRANSLATION_INTERVAL_MS = 3_000;
+const TRANSLATION_INTERVAL_MS = 500;
 const TEXT_XML_NS = "urn:tyrano-android:translations:1";
 const protectedWebsiteFiles = new Set(["index.html", "game.html"]);
 
