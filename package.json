@@ -7,6 +7,7 @@
     "prepare:game": "node scripts/build.js all",
     "metadata": "node scripts/build.js metadata",
     "extract:game": "node scripts/build.js prepare",
+    "build:texts": "node scripts/build.js texts",
     "android:assets": "node scripts/package.js",
     "clean": "node scripts/clean.js"
   },

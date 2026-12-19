@@ -480,14 +480,6 @@
         const VALID_LANGS = new Set(LANGUAGES.map(([code]) => code));
         const GAME = {};
 
-        const TRANS_TEST_URL = "https://novelgame.jp/trans/api_get_trans";
-        const TRANS_TEST_MAP = JSON.stringify({
-            scenario: {},
-            tag: { glink: { text: { "日本語": "" } } },
-            chara: {},
-            image: {}
-        });
-
         let autoTransSupported = true;
         let hasShownNoAutoTransAlert = false;
 
@@ -608,26 +600,8 @@
             gameIntro.innerHTML = linkifyIntro(text);
         }
 
-        async function checkExternalTranslationSupport() {
-            const body = new URLSearchParams({
-                game_id: String(GAME.id),
-                scenario: "title_screen.ks",
-                lang: "JA",
-                map_trans: TRANS_TEST_MAP
-            });
-
-            try {
-                const response = await fetch(TRANS_TEST_URL, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"
-                    },
-                    body: body.toString()
-                });
-                return response.ok;
-            } catch {
-                return false;
-            }
+        function checkExternalTranslationSupport() {
+            return true;
         }
 
         async function launchGame(lang, isFullscreen) {

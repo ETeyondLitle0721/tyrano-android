@@ -223,6 +223,10 @@ if (!fs.existsSync(path.join(WEBSITE_DIR, "index.html")) ||
     fail("website/index.html 或 website/game.html 不存在。请先运行 Node.js prepare 阶段。");
 }
 
+if (!fs.existsSync(path.join(WEBSITE_DIR, "texts.xml"))) {
+    fail("website/texts.xml 不存在。请先运行 node scripts/build.js texts <game_id>。");
+}
+
 const indexHtml = fs.readFileSync(path.join(WEBSITE_DIR, "index.html"), "utf8");
 function readGameObject(html) {
     const marker = html.indexOf("const GAME =");

@@ -110,7 +110,7 @@ jobs:
         env:
           GAME_ID: ${{ inputs.game_id }}
         run: |
-          pnpm run prepare:game -- "$GAME_ID"
+          pnpm run prepare:game "$GAME_ID"
           pnpm run android:assets
 
       - name: Restore Android signing keystore

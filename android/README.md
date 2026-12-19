@@ -18,7 +18,7 @@ https://appassets.androidplatform.net/assets/index.html
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run prepare:game -- 14813
+pnpm run prepare:game 14813
 pnpm run android:assets
 ```
 

@@ -32,15 +32,15 @@
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run prepare:game -- 14813
+pnpm run prepare:game 14813
 pnpm run android:assets
 ```
 
-`pnpm run prepare:game -- <game_id>` 会先取得游戏元数据，再下载游戏资源包并提取 `app.asar` 中的网页内容。也可以分阶段运行：
+`pnpm run prepare:game <game_id>` 会先取得游戏元数据，再下载游戏资源包并提取 `app.asar` 中的网页内容。也可以分阶段运行：
 
 ```bash
-pnpm run metadata -- 14813
-pnpm run extract:game -- 14813
+pnpm run metadata 14813
+pnpm run extract:game 14813
 pnpm run android:assets
 ```
 
@@ -60,7 +60,7 @@ node scripts/build.js prepare 14813 ./downloads/game.zip
 
 ```bash
 pnpm install --frozen-lockfile
-pnpm run prepare:game -- 14813
+pnpm run prepare:game 14813
 pnpm run android:assets
 ```
 

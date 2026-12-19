@@ -78,13 +78,11 @@
     <script src="./tyrano/libs/anime.min.js"></script>
     <script src="./tyrano/libs/lz-string.min.js"></script>
 
-    <!-- Trans: 修改自官方网站的 novecole_trans.js，改用axios为fetch -->
+    <!-- Trans: 修改自官方网站的 novecole_trans.js，从本地 texts.xml 读取译文 -->
     <script>
         window.initNovecole = function () {
 
-            //ノベコレ。動作高速化対応
-
-            let flag_img_interval = false;
+            // ローカルの texts.xml から翻訳を読み込む
 
             // URLのクエリ文字列を取得
             const queryString = window.location.search;
@@ -92,90 +90,13 @@
 
             const game_id = params.get('game_id');
             const target_lang = (params.get('lang') || "JA").toUpperCase();
+            const target_lang_code = target_lang.toLowerCase();
 
-            const novecole_map_lang = { "scenes": {}, "charas": {}, "tags": {} };
+            const TEXT_XML_PATH = "./texts.xml";
+            const TEXT_XML_NS = "urn:tyrano-android:translations:1";
+            const novecole_map_lang = { "scenes": {}, "charas": {}, "tags": {}, "images": {} };
 
-            //翻訳中のローディング画像
-            //ローディング画像
-            let _j_loading_svg = $(`<?xml version="1.0" encoding="utf-8"?>
-<svg width='32px' height='32px' xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid" class="uil-spin">
-  <rect x="0" y="0" width="100" height="100" fill="none" class="bk"></rect>
-  <g transform="translate(50 50)">
-    <g transform="rotate(0) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(45) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.12s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.12s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(90) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.25s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.25s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(135) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.37s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.37s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(180) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.5s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.5s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(225) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.62s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.62s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(270) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.75s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.75s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-    <g transform="rotate(315) translate(34 0)">
-      <circle cx="0" cy="0" r="8" fill="#ffffff">
-        <animate attributeName="opacity" from="1" to="0.1" begin="0.87s" dur="1s" repeatCount="indefinite"></animate>
-        <animateTransform attributeName="transform" type="scale" from="1.5" to="1" begin="0.87s" dur="1s" repeatCount="indefinite"></animateTransform>
-      </circle>
-    </g>
-  </g>
-</svg>`);
-            _j_loading_svg.css({
-                "position": "absolute",
-                "left": 20,
-                "top": 20,
-                "z-index": 999999999,
-                "width": 32,
-                "display": "none",
-            });
-
-            $(".tyrano_base").append(_j_loading_svg);
-
-
-            var map_tmp_chara = {};
-            var map_tmp_image = {};
-
-            var map_trans = { "scenes": {}, "charas": {}, "tags": {}, "images": {} };
-            var map_tags = {
-                "glink": ["text"],
-                "ptext": ["text"],
-                "mtext": ["text"],
-                "tb_ptext_show": ["text"],
-                "chat_talk": ["text"],
-            };
-
-            var map_charas = {};
+            const texts_ready = loadTexts();
 
             //翻訳はfirst.ksで実現したからこれは不要になったよ
             var map_tap_start = {
@@ -338,395 +259,120 @@
 
             const trans_text = async (result) => {
 
-                //ここでarray_sを解析して翻訳用のmapをつくる
-                let map_trans = make_map_scene(result.array_s);
+                await texts_ready;
 
-                if (
-                    Object.keys(map_trans.scenario).length != 0
-                    || Object.keys(map_trans.chara).length != 0
-                    || Object.keys(map_trans.tag).length != 0
-                    || Object.keys(map_trans.image).length != 0
-                ) {
+                if (target_lang_code === "ja") {
+                    return result;
+                }
 
-                    let lang = target_lang;
+                const scenario = TYRANO.kag.stat.current_scenario;
 
-                    let trans_obj = {};
+                if (!novecole_map_lang["scenes"][scenario]) {
+                    return result;
+                }
 
-                    try {
-                        let trans_check = await check_trans(game_id, TYRANO.kag.stat.current_scenario, lang);
+                const array_s = TYRANO.kag.convertLang(scenario, result.array_s);
+                result.array_s = array_s;
 
-                        if (trans_check.data.data.hit == true) {
-                            trans_obj = trans_check.data.data;
-                        } else {
+                return result;
 
+            }
 
-                            _j_loading_svg.show();
+            function nsElements(parent, name) {
+                return parent.getElementsByTagNameNS(TEXT_XML_NS, name);
+            }
 
-                            console.log("get_trans payload", {
-                                game_id: game_id,
-                                scenario: TYRANO.kag.stat.current_scenario,
-                                lang: lang,
-                                size: JSON.stringify(map_trans).length,
-                                map_trans: map_trans,
+            function elementText(parent, name) {
+                const element = nsElements(parent, name)[0];
+                return element ? element.textContent : "";
+            }
+
+            function translationOf(translations_element, lang) {
+                if (!translations_element) return "";
+
+                const nodes = nsElements(translations_element, "translation");
+                for (const node of nodes) {
+                    if ((node.getAttribute("lang") || "").toLowerCase() === lang) {
+                        return node.textContent;
+                    }
+                }
+                return "";
+            }
+
+            function loadTexts() {
+                if (target_lang_code === "ja") {
+                    return Promise.resolve();
+                }
+
+                return new Promise((resolve) => {
+                    $.loadText(TEXT_XML_PATH, function (xml_text) {
+                        try {
+                            if (!xml_text) {
+                                console.warn("texts.xml is empty; translation disabled");
+                                resolve();
+                                return;
+                            }
+
+                            const parsed_xml = new DOMParser().parseFromString(xml_text, "application/xml");
+                            const parser_errors = parsed_xml.getElementsByTagName("parsererror");
+                            if (parser_errors.length > 0) {
+                                throw new Error(parser_errors[0].textContent);
+                            }
+
+                            const root = parsed_xml.documentElement;
+
+                            for (const scenario of nsElements(root, "scenario")) {
+                                const file = scenario.getAttribute("file");
+                                if (!file) continue;
+
+                                const scene = { "scenario": {}, "tag": {} };
+                                novecole_map_lang["scenes"][file] = scene;
+
+                                for (const entry of nsElements(scenario, "textEntry")) {
+                                    const source = elementText(entry, "source");
+                                    const translated = translationOf(nsElements(entry, "translations")[0], target_lang_code);
+                                    if (source && translated) scene.scenario[source] = translated;
+                                }
+
+                                for (const entry of nsElements(scenario, "tagEntry")) {
+                                    const tag_name = entry.getAttribute("tag");
+                                    const param_name = entry.getAttribute("param");
+                                    const source = elementText(entry, "source");
+                                    const translated = translationOf(nsElements(entry, "translations")[0], target_lang_code);
+                                    if (!tag_name || !param_name || !source || !translated) continue;
+
+                                    if (!scene.tag[tag_name]) scene.tag[tag_name] = {};
+                                    if (!scene.tag[tag_name][param_name]) scene.tag[tag_name][param_name] = {};
+                                    scene.tag[tag_name][param_name][source] = translated;
+                                }
+                            }
+
+                            for (const entry of nsElements(root, "charaEntry")) {
+                                const source = elementText(entry, "source");
+                                const translated = translationOf(nsElements(entry, "translations")[0], target_lang_code);
+                                if (source && translated) novecole_map_lang["charas"][source] = translated;
+                            }
+
+                            const lang_images = {};
+                            for (const entry of nsElements(root, "imageEntry")) {
+                                const translated = translationOf(nsElements(entry, "translations")[0], target_lang_code);
+                                const filename = entry.getAttribute("filename");
+                                if (translated && filename) lang_images[filename] = translated;
+                            }
+                            TYRANO.kag.stat._lang_img = $.extend({}, TYRANO.kag.stat._lang_img || {}, lang_images);
+
+                            console.log("texts.xml loaded", {
+                                scenario: Object.keys(novecole_map_lang["scenes"]).length,
+                                chara: Object.keys(novecole_map_lang["charas"]).length,
+                                lang: target_lang_code
                             });
-
-                            let trans_result = await get_trans(game_id, TYRANO.kag.stat.current_scenario, lang, map_trans);
-                            trans_obj = trans_result.data.data;
-
-                            if (trans_obj.err_msg) {
-                                alert(trans_obj.err_msg);
-                                return result;
-                            }
-
-                            _j_loading_svg.hide();
-
-
-                        }
-                    } catch (e) {
-                        console.error("translation failed, fallback to original text", e);
-                        _j_loading_svg.hide();
-                        return result;
-                    }
-
-                    //変換後の状態
-                    console.log("trans=========");
-                    console.log(trans_obj);
-
-                    //翻訳したものはなぜか先頭に空白がはいっていることがあるから
-                    for (let key in trans_obj.array_chara) {
-                        trans_obj.array_chara[key] = $.trim(trans_obj.array_chara[key])
-                    }
-
-                    novecole_map_lang["scenes"][TYRANO.kag.stat.current_scenario] = trans_obj.array_scenario;
-                    novecole_map_lang["charas"] = $.extend({}, novecole_map_lang["charas"], trans_obj.array_chara);
-
-                    //イメージの差し替え。全体で使用するからね。
-                    //翻訳が終わったらここに格納する
-                    if (!TYRANO.kag.stat._lang_img) {
-                        TYRANO.kag.stat._lang_img = {};
-                    }
-
-                    let map_new_image = {};
-                    let array_image = trans_obj.array_image;
-
-                    for (const key in array_image) {
-
-                        for (const key2 in map_tmp_image) {
-                            if (key2 === key) {
-                                map_new_image[map_tmp_image[key2]] = array_image[key];
-                                break;
-                            }
+                        } catch (e) {
+                            console.error("failed to load texts.xml; fallback to original text", e);
                         }
 
-                    }
-
-                    TYRANO.kag.stat._lang_img = $.extend({}, TYRANO.kag.stat._lang_img, map_new_image);
-
-                    //帰ってきたxmlをjsonになおしてmap_langをつくる    
-                    let array_s = TYRANO.kag.convertLang(TYRANO.kag.stat.current_scenario, result.array_s);
-                    result.array_s = array_s;
-
-                }
-
-                return result;
-
-            }
-
-            const postForm = async (url, formdata) => {
-                const body = formdata.toString();
-                const response = await fetch(url, {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/x-www-form-urlencoded;charset=utf-8",
-                        "Accept": "application/json, text/plain, */*",
-                    },
-                    body: body,
+                        resolve();
+                    });
                 });
-
-                const response_text = await response.text();
-
-                if (!response.ok) {
-                    console.error("translation request failed", url, response.status, response_text.substring(0, 3000));
-                    throw new Error("HTTP " + response.status + ": " + response_text.substring(0, 3000));
-                }
-
-                return { data: JSON.parse(response_text) };
-            }
-
-            const TRANS_CACHE_STORAGE_KEY = "novelgame_trans_cache_v1";
-            const TRANS_CACHE_MAX_ENTRIES = 300;
-            const TRANS_CACHE_MAX_CHARS = 2000000;
-            let transCache = loadTransCache();
-
-            function loadTransCache() {
-                try {
-                    const raw = localStorage.getItem(TRANS_CACHE_STORAGE_KEY);
-                    const parsed = raw ? JSON.parse(raw) : null;
-                    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
-                } catch (e) {
-                    console.warn("translation cache unavailable", e);
-                    return {};
-                }
-            }
-
-            function hashPayload(payload) {
-                let h1 = 0x811c9dc5;
-                let h2 = 0x01000193;
-                for (let i = 0; i < payload.length; i++) {
-                    const code = payload.charCodeAt(i);
-                    h1 = Math.imul(h1 ^ code, 0x01000193);
-                    h2 = Math.imul(h2 + code, 0x85ebca6b) ^ (h2 >>> 13);
-                }
-                return (h1 >>> 0).toString(16).padStart(8, "0") + (h2 >>> 0).toString(16).padStart(8, "0");
-            }
-
-            function readTransCache(payload) {
-                const hash = hashPayload(payload);
-                const entry = transCache[hash];
-                if (!entry || entry.payload !== payload || !entry.response) return null;
-                return entry.response;
-            }
-
-            function trimTransCache() {
-                for (const [hash, entry] of Object.entries(transCache)) {
-                    if (!entry || typeof entry.payload !== "string" ||
-                        typeof entry.time !== "number" || hashPayload(entry.payload) !== hash) {
-                        delete transCache[hash];
-                    }
-                }
-                const entries = Object.entries(transCache).sort((a, b) => a[1].time - b[1].time);
-                while (entries.length > 0 &&
-                    (entries.length > TRANS_CACHE_MAX_ENTRIES ||
-                        JSON.stringify(transCache).length > TRANS_CACHE_MAX_CHARS)) {
-                    delete transCache[entries.shift()[0]];
-                }
-            }
-
-            function writeTransCache(payload, response) {
-                transCache[hashPayload(payload)] = { payload, response, time: Date.now() };
-                trimTransCache();
-                const serialized = JSON.stringify(transCache);
-                try {
-                    localStorage.setItem(TRANS_CACHE_STORAGE_KEY, serialized);
-                } catch (e) {
-                    console.warn("failed to persist translation cache", e);
-                    const entries = Object.keys(transCache).sort(
-                        (a, b) => transCache[a].time - transCache[b].time
-                    );
-                    for (const key of entries.slice(0, Math.ceil(entries.length / 2))) {
-                        delete transCache[key];
-                    }
-                    try {
-                        localStorage.setItem(TRANS_CACHE_STORAGE_KEY, JSON.stringify(transCache));
-                    } catch (_) {
-                        transCache = {};
-                    }
-                }
-            }
-
-            const postCachedForm = async (url, formdata) => {
-                const payload = url + "|" + formdata.toString();
-                const cached = readTransCache(payload);
-                if (cached) {
-                    console.log("translation cache hit", url);
-                    return cached;
-                }
-
-                const result = await postForm(url, formdata);
-                const data = result?.data?.data;
-                const cacheable = data && !data.err_msg && (
-                    url.indexOf("api_get_trans") >= 0 || data.hit === true
-                );
-                if (cacheable) {
-                    writeTransCache(payload, result);
-                }
-                return result;
-            };
-
-            const get_trans = async (game_id, scenario, lang, map_trans) => {
-
-                //そのmapをxmlに変換してサーバーサイドに投げる
-                let trans_obj = {};
-
-                let formdata = new URLSearchParams(); //クエリパラメータ作成用のクラス
-                formdata.append('work_id', game_id);
-                formdata.append('scenario', scenario);
-                formdata.append('lang', lang);
-                formdata.append('map_trans', JSON.stringify(map_trans));
-
-                return await postCachedForm("https://novelgame.jp/trans/api_get_trans", formdata);
-
-            }
-
-            const check_trans = async (game_id, scenario, lang) => {
-
-                //そのmapをxmlに変換してサーバーサイドに投げる
-                let trans_obj = {};
-
-                let formdata = new URLSearchParams(); //クエリパラメータ作成用のクラス
-                formdata.append('game_id', game_id);
-                formdata.append('scenario', scenario);
-                formdata.append('lang', lang);
-
-                return await postCachedForm("https://novelgame.jp/trans/api_check_trans", formdata);
-
-            }
-
-            function isHanEisu(str) {
-                str = (str == null) ? "" : str;
-                if (str.match(/^[A-Za-z0-9]*$/)) {
-                    return true;
-                } else {
-                    return false;
-                }
-            }
-
-
-            function make_map_scene(array_s) {
-
-                const selected_scene = TYRANO.kag.stat.current_scenario;
-
-                map_trans["scenes"][selected_scene] = { "scenario": {}, "tag": {}, "chara": {}, "image": {} };
-
-                let is_script = false;
-
-                for (let i = 0; i < array_s.length; i++) {
-
-                    const tobj = array_s[i];
-
-                    if (tobj.name === "iscript") {
-                        is_script = true;
-                    } else if (tobj.name === "endscript") {
-                        is_script = false;
-                    } else if (tobj.name === "chara_new") {
-
-                        map_tmp_chara[tobj.pm.name] = tobj.pm;
-
-                        //翻訳対象にする
-                        if (tobj.pm.name.substr(0, 1) != "&" && tobj.pm.name.indexOf("?") == -1 && tobj.pm.name.indexOf("？") == -1) { //?が含まれてたら翻訳対象外でいいよ。
-                            if (tobj.pm.jname) {
-                                map_trans["scenes"][selected_scene]["chara"][tobj.pm.jname] = "";
-                            }
-                        }
-
-
-                    } else if (tobj.name === "chara_ptext") {
-
-                        if (tobj.pm.name != "") {
-
-                            //chara_newしてある場合
-                            if (map_tmp_chara[tobj.pm.name] && map_tmp_chara[tobj.pm.name].jname != "") {
-                                if (map_tmp_chara[tobj.pm.name].jname && map_tmp_chara[tobj.pm.name].jname.substr(0, 1) != "&" && map_tmp_chara[tobj.pm.name].jname.indexOf("?") == -1 && map_tmp_chara[tobj.pm.name].jname.indexOf("？") == -1) {
-                                    if (!isHanEisu(map_tmp_chara[tobj.pm.name].jname)) {
-                                        map_trans["scenes"][selected_scene]["chara"][map_tmp_chara[tobj.pm.name].jname] = "";
-                                    }
-                                }
-                            } else {
-
-                                if (tobj.pm.name.substr(0, 1) != "&" && tobj.pm.name.indexOf("?") == -1 && tobj.pm.name.indexOf("？") == -1) { //?が含まれてたら翻訳対象外でいいよ。
-                                    if (!isHanEisu(tobj.pm.name)) {
-                                        map_trans["scenes"][selected_scene]["chara"][tobj.pm.name] = "";
-                                    }
-                                }
-                            }
-
-                        }
-
-                    } else if (tobj.name === "add_lang_img") {
-
-                        if (tobj.pm.filename && tobj.pm.text) {
-
-                            map_tmp_image[tobj.pm.text] = tobj.pm.filename;
-                            map_trans["scenes"][selected_scene]["image"][tobj.pm.text] = "";
-
-                        }
-
-                    } else if (tobj.name === "button") {
-
-                        //ボタンで以下の要素なら標準ポップアップ追加
-                        if (selected_scene.toLowerCase().indexOf("title") != -1) {
-
-                            let button_str = "";
-                            let image_path = "";
-
-                            if (tobj.pm.target && tobj.pm.target.toLowerCase().indexOf("start") != -1) {
-
-                                button_str = "ゲームスタート";
-
-                            } else if (tobj.pm.target && tobj.pm.target.toLowerCase().indexOf("load") != -1) {
-
-                                button_str = "ゲームロード";
-
-                            } else if (tobj.pm.role && tobj.pm.role == "load") {
-
-                                button_str = "ゲームロード";
-
-                            } else if (tobj.pm.target && tobj.pm.target.toLowerCase().indexOf("config") != -1) {
-
-                                button_str = "コンフィグ";
-
-                            } else if (tobj.pm.storage && tobj.pm.storage === "config.ks") {
-
-                                button_str = "コンフィグ";
-
-                            }
-
-                            if (button_str != "") {
-                                if (!map_tmp_image[button_str]) {
-                                    map_tmp_image[button_str] = tobj.pm.graphic;
-                                    map_trans["scenes"][selected_scene]["image"][button_str] = "";
-                                }
-                            }
-
-                        }
-
-
-                    } else if (tobj.name === "text") {
-
-                        if (!is_script) {
-
-                            map_trans["scenes"][selected_scene]["scenario"][tobj.pm.val] = "";
-
-                        }
-
-                    } else {
-
-                        //タグとパラメータをすべて舐める
-                        //map_tags
-                        if (map_tags[tobj.name]) {
-
-                            let _pm = tobj.pm;
-                            for (let i = 0; i < map_tags[tobj.name].length; i++) {
-
-                                let pm_name = map_tags[tobj.name][i];
-                                if (_pm[pm_name]) {
-
-                                    if (_pm[pm_name].length != 0 && _pm[pm_name].substr(0, 1) != "&" && _pm[pm_name].substr(0, 1) != "%") {
-
-                                        if (!map_trans["scenes"][selected_scene]["tag"][tobj.name]) {
-                                            map_trans["scenes"][selected_scene]["tag"][tobj.name] = {};
-                                        }
-
-                                        if (!map_trans["scenes"][selected_scene]["tag"][tobj.name][pm_name]) {
-                                            map_trans["scenes"][selected_scene]["tag"][tobj.name][pm_name] = {};
-                                        }
-
-                                        map_trans["scenes"][selected_scene]["tag"][tobj.name][pm_name][_pm[pm_name]] = "";
-
-                                    }
-
-                                }
-
-                            }
-
-                        }
-
-                    }
-
-                }
-
-                return map_trans["scenes"][selected_scene];
-
             }
 
 

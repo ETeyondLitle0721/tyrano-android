@@ -1,0 +1,241 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"
+    xmlns:xml="http://www.w3.org/XML/1998/namespace"
+    xmlns:t="urn:tyrano-android:translations:1"
+    targetNamespace="urn:tyrano-android:translations:1"
+    elementFormDefault="qualified"
+    attributeFormDefault="unqualified">
+
+    <xs:import namespace="http://www.w3.org/XML/1998/namespace" schemaLocation="http://www.w3.org/2001/xml.xsd"/>
+
+    <xs:simpleType name="languageCode">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="en"/>
+            <xs:enumeration value="zh-hans"/>
+            <xs:enumeration value="zh-hant"/>
+            <xs:enumeration value="ko"/>
+            <xs:enumeration value="ru"/>
+            <xs:enumeration value="de"/>
+            <xs:enumeration value="fr"/>
+            <xs:enumeration value="es"/>
+            <xs:enumeration value="pt-br"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="translationStatus">
+        <xs:restriction base="xs:string">
+            <xs:enumeration value="translated"/>
+            <xs:enumeration value="reviewed"/>
+            <xs:enumeration value="machine"/>
+            <xs:enumeration value="placeholder"/>
+            <xs:enumeration value="needs-review"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="nonEmptyText">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="entryIdType">
+        <xs:restriction base="xs:ID">
+            <xs:pattern value="e[0-9a-f]{16}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="hashType">
+        <xs:restriction base="xs:string">
+            <xs:pattern value="[0-9a-f]{64}"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:simpleType name="ksPathType">
+        <xs:restriction base="xs:string">
+            <xs:minLength value="1"/>
+            <xs:pattern value=".+\.ks"/>
+        </xs:restriction>
+    </xs:simpleType>
+
+    <xs:complexType name="localizedText">
+        <xs:simpleContent>
+            <xs:extension base="t:nonEmptyText">
+                <xs:attribute ref="xml:space" use="optional" fixed="preserve"/>
+            </xs:extension>
+        </xs:simpleContent>
+    </xs:complexType>
+
+    <xs:complexType name="translationType">
+        <xs:simpleContent>
+            <xs:extension base="t:localizedText">
+                <xs:attribute name="lang" type="t:languageCode" use="required"/>
+                <xs:attribute name="status" type="t:translationStatus" use="optional"/>
+                <xs:attribute name="source" type="xs:string" use="optional"/>
+                <xs:attribute name="updatedAt" type="xs:dateTime" use="optional"/>
+            </xs:extension>
+        </xs:simpleContent>
+    </xs:complexType>
+
+    <xs:complexType name="translationsType">
+        <xs:sequence>
+            <xs:element name="translation" type="t:translationType" minOccurs="0" maxOccurs="9"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:element name="translations" type="t:translationsType">
+        <xs:unique name="uniqueTranslationLang">
+            <xs:selector xpath="t:translation"/>
+            <xs:field xpath="@lang"/>
+        </xs:unique>
+    </xs:element>
+
+    <xs:complexType name="occurrencesType">
+        <xs:sequence>
+            <xs:element name="occurrence" maxOccurs="unbounded">
+                <xs:complexType>
+                    <xs:attribute name="line" type="xs:nonNegativeInteger" use="required"/>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="entryBaseType">
+        <xs:sequence>
+            <xs:element name="source" type="t:localizedText"/>
+            <xs:element ref="t:translations"/>
+            <xs:element name="occurrences" type="t:occurrencesType" minOccurs="0"/>
+        </xs:sequence>
+        <xs:attribute name="id" type="t:entryIdType" use="required"/>
+        <xs:attribute name="line" type="xs:nonNegativeInteger" use="optional"/>
+        <xs:attribute name="hash" type="xs:string" use="optional"/>
+    </xs:complexType>
+
+    <xs:complexType name="textEntryType">
+        <xs:complexContent>
+            <xs:extension base="t:entryBaseType"/>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="tagEntryType">
+        <xs:complexContent>
+            <xs:extension base="t:entryBaseType">
+                <xs:attribute name="tag" type="t:nonEmptyText" use="required"/>
+                <xs:attribute name="param" type="t:nonEmptyText" use="required"/>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="charaEntryType">
+        <xs:complexContent>
+            <xs:extension base="t:entryBaseType">
+                <xs:attribute name="definedIn" type="t:ksPathType" use="optional"/>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="imageEntryType">
+        <xs:complexContent>
+            <xs:extension base="t:entryBaseType">
+                <xs:attribute name="filename" type="xs:string" use="optional"/>
+            </xs:extension>
+        </xs:complexContent>
+    </xs:complexType>
+
+    <xs:complexType name="textEntriesType">
+        <xs:sequence>
+            <xs:element name="textEntry" type="t:textEntryType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="tagEntriesType">
+        <xs:sequence>
+            <xs:element name="tagEntry" type="t:tagEntryType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="charaEntriesType">
+        <xs:sequence>
+            <xs:element name="charaEntry" type="t:charaEntryType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="imageEntriesType">
+        <xs:sequence>
+            <xs:element name="imageEntry" type="t:imageEntryType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="refsType">
+        <xs:sequence>
+            <xs:element name="entryRef" maxOccurs="unbounded">
+                <xs:complexType>
+                    <xs:attribute name="ref" type="xs:IDREF" use="required"/>
+                </xs:complexType>
+            </xs:element>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="scenarioType">
+        <xs:sequence>
+            <xs:element name="textEntries" type="t:textEntriesType"/>
+            <xs:element name="tagEntries" type="t:tagEntriesType"/>
+            <xs:element name="charaRefs" type="t:refsType" minOccurs="0"/>
+            <xs:element name="imageRefs" type="t:refsType" minOccurs="0"/>
+        </xs:sequence>
+        <xs:attribute name="file" type="t:ksPathType" use="required"/>
+        <xs:attribute name="sha256" type="t:hashType" use="optional"/>
+    </xs:complexType>
+
+    <xs:complexType name="scenariosType">
+        <xs:sequence>
+            <xs:element name="scenario" type="t:scenarioType" minOccurs="0" maxOccurs="unbounded"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:element name="scenarios" type="t:scenariosType">
+        <xs:unique name="uniqueScenarioFile">
+            <xs:selector xpath="t:scenario"/>
+            <xs:field xpath="@file"/>
+        </xs:unique>
+    </xs:element>
+
+    <xs:complexType name="targetLanguageType">
+        <xs:attribute name="code" type="t:languageCode" use="required"/>
+    </xs:complexType>
+
+    <xs:complexType name="targetLanguagesType">
+        <xs:sequence>
+            <xs:element name="language" type="t:targetLanguageType" minOccurs="0" maxOccurs="9"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:element name="targetLanguages" type="t:targetLanguagesType">
+        <xs:unique name="uniqueTargetLanguageCode">
+            <xs:selector xpath="t:language"/>
+            <xs:field xpath="@code"/>
+        </xs:unique>
+    </xs:element>
+
+    <xs:complexType name="sharedEntriesType">
+        <xs:sequence>
+            <xs:element name="charaEntries" type="t:charaEntriesType"/>
+            <xs:element name="imageEntries" type="t:imageEntriesType"/>
+        </xs:sequence>
+    </xs:complexType>
+
+    <xs:complexType name="catalogType">
+        <xs:sequence>
+            <xs:element ref="t:targetLanguages"/>
+            <xs:element name="sharedEntries" type="t:sharedEntriesType"/>
+            <xs:element ref="t:scenarios"/>
+        </xs:sequence>
+        <xs:attribute name="schemaVersion" type="xs:string" fixed="1.0" use="required"/>
+        <xs:attribute name="gameId" type="xs:positiveInteger" use="required"/>
+        <xs:attribute name="sourceLanguage" type="xs:string" fixed="ja" use="required"/>
+        <xs:attribute name="generatedAt" type="xs:dateTime" use="optional"/>
+        <xs:attribute name="sourceHash" type="t:hashType" use="optional"/>
+        <xs:attribute name="generator" type="xs:string" use="optional"/>
+    </xs:complexType>
+
+    <xs:element name="gameTranslationCatalog" type="t:catalogType"/>
+</xs:schema>
