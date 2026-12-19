@@ -52,17 +52,30 @@ function give_emb_window(url,emb_id,pid){
         gui.Shell.openExternal(url);
         
 	}else{
-	
-		window.open("","emb_frame");
-  	
-		var j_form = $('<form method="post" action="'+url+'" target="emb_frame"  ></form>');
-		j_form.append('<input type="hidden" name="emb_id" value="'+emb_id+'" />');
-		j_form.append('<input type="hidden" name="pid" value="'+pid+'" />');
-		j_form.append('<input type="hidden" name="pjid" value="'+TG.config.projectID+'" />');
-		$("body").append(j_form);
-		j_form.submit();
-		j_form.remove();
-	
+		// Android: hand the POST fields to the native bridge. Native code asks
+		// for confirmation, then opens the external browser through a one-time
+		// localhost form page so the browser can submit the original POST data.
+		if(window.RequestBridge && typeof window.RequestBridge.postMessage === "function"){
+			window.RequestBridge.postMessage(JSON.stringify({
+				url: url,
+				method: "POST",
+				data: {
+					emb_id: String(emb_id),
+					pid: String(pid),
+					pjid: String(TG.config.projectID)
+				}
+			}));
+		}else{
+			// Keep the original browser behavior for non-Android environments.
+			window.open("","emb_frame");
+			var j_form = $('<form method="post" action="'+url+'" target="emb_frame"></form>');
+			j_form.append('<input type="hidden" name="emb_id" value="'+emb_id+'" />');
+			j_form.append('<input type="hidden" name="pid" value="'+pid+'" />');
+			j_form.append('<input type="hidden" name="pjid" value="'+TG.config.projectID+'" />');
+			$("body").append(j_form);
+			j_form.submit();
+			j_form.remove();
+		}
 	}
 	
 	
@@ -130,12 +143,16 @@ if($.isNWJS()){
 	  	if(is_login=="true"){
 	    	give_emb(url,mp.id,mp.pid);
 	    }else{
-	    	$.alert(map_emblem_found[target_lang],function(){
-	    		//ログインしていない場合
+	    	if(window.RequestBridge && typeof window.RequestBridge.postMessage === "function"){
+	    		// Android shows the native confirmation with the exact destination URL.
 	    		give_emb_window(url,mp.id,mp.pid);
-	    	});
-	    	
-	   	}
+	    	}else{
+	    		$.alert(map_emblem_found[target_lang],function(){
+	    			// Non-Android browser: keep the original confirmation behavior.
+	    			give_emb_window(url,mp.id,mp.pid);
+	    		});
+	    	}
+	    }
 	  },
 	  error:function(){
 	  	return false;

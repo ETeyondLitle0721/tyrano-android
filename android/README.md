@@ -63,9 +63,12 @@ gradle -p android :app:assembleRelease
 - 默认沉浸式全屏，隐藏状态栏与导航栏，允许用户滑动临时呼出系统栏。
 - `WebViewAssetLoader` 用 HTTPS 虚拟域名提供本地资源，避免 `file://` 来源问题。
 - JavaScript、DOM Storage、媒体自动播放。
-- 禁止 WebView 任意访问本地文件系统；不注入 JavaScript Bridge。
+- 禁止 WebView 任意访问本地文件系统。
+- 仅 `https://appassets.androidplatform.net` 留在应用内；其他主框架页面导航弹出“跳转到外部程序”确认框，允许后交给系统应用打开。子框架、图片、脚本和样式等子资源不触发该确认。
+- 通过 AndroidX `WebViewCompat.addWebMessageListener` 向本地游戏主页面提供 `window.RequestBridge.postMessage(JSON.stringify({...}))`。该桥接只接受精确的本地 HTTPS 来源和主框架消息。
+- POST 桥接消息格式为 `{"url":"https://example.com/submit","method":"POST","data":{"field":"value"}}`。原生层校验目标地址和字段后，使用同一个“跳转到外部程序”确认框；用户允许后，启动只监听 `127.0.0.1` 的一次性 HTTP 中转页，由外部浏览器自动提交隐藏表单。POST 数据只暂存在内存中，不放进中转 URL；一次性 Token 两分钟后失效。
+- POST 中转通过普通 HTML 表单提交，适用于 `application/x-www-form-urlencoded` 字段；它不会复制 WebView Cookie、任意请求头或原始 multipart/JSON 请求体。目标站点如果校验 Origin、Referer 或登录会话，需要单独验证。
 - Android 返回键优先返回 WebView 历史记录；否则退出 Activity。
-- 外部 HTTP(S)、mailto、tel 主框架链接交给系统应用打开。
 - 支持 HTML 全屏自定义视图，并在 WebView 渲染进程退出时重建 WebView。
 
 部分游戏可能依赖 Electron 专属 API、Node 文件系统或外部原生插件，仍需按具体游戏验证。

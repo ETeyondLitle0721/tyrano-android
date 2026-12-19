@@ -12,7 +12,7 @@
 1. 将仓库推送到 GitHub。
 2. 按下文说明在仓库 Secrets 中配置 Android 签名密钥。
 3. 打开 **Actions → Build Android APK → Run workflow**。
-4. 输入 NovelGame `game_id`、版本号和 Release 标题。`application_id` 可以留空，默认生成 `com.eteyondlitle.tyrano.game<game_id>`。
+4. 输入 NovelGame `game_id`、版本号和 Release 标题。`application_id` 可以留空，默认生成 `com.eteyondlitle.tyrano.novelgame<game_id>`。
 5. 工作流会准备游戏网页资源、复制到 Android assets、构建签名 APK，并把 APK 保存为 Actions Artifact，同时附加到 GitHub Release。
 
 ### GitHub Actions 必需的 Secrets

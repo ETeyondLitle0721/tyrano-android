@@ -28,9 +28,30 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
+import android.widget.Toast
 import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import org.json.JSONObject
+import java.io.BufferedReader
+import java.io.InputStreamReader
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.SocketException
+import java.nio.charset.StandardCharsets
+import java.util.Locale
+import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 class MainActivity : Activity() {
+    private data class PendingPostRequest(
+        val targetUri: Uri,
+        val fields: List<Pair<String, String>>,
+        val createdAtElapsedRealtime: Long
+    )
+
     private lateinit var container: FrameLayout
     private lateinit var webView: WebView
     private var customView: View? = null
@@ -38,6 +59,12 @@ class MainActivity : Activity() {
     private var currentPageUrl: String = LAUNCHER_URL
     private var lastBackPressTime = 0L
     private var exitDialog: AlertDialog? = null
+    private var externalNavigationDialog: AlertDialog? = null
+    private val pendingExternalPosts = ConcurrentHashMap<String, PendingPostRequest>()
+    private val postBridgeServerLock = Any()
+
+    @Volatile
+    private var postBridgeServer: ServerSocket? = null
 
     private val assetLoader: WebViewAssetLoader by lazy {
         WebViewAssetLoader.Builder()
@@ -107,6 +134,25 @@ class MainActivity : Activity() {
 
             WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
+            // Expose the POST bridge only to the bundled game's exact HTTPS origin.
+            // Subframes are rejected again in the callback as a defense in depth.
+            if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
+                WebViewCompat.addWebMessageListener(
+                    this,
+                    POST_BRIDGE_JS_OBJECT,
+                    setOf(ASSET_ORIGIN)
+                ) { _, message, sourceOrigin, isMainFrame, _ ->
+                    if (isMainFrame && isTrustedAssetOrigin(sourceOrigin)) {
+                        val payload = message.data
+                        runOnUiThread { handlePostBridgeMessage(payload) }
+                    } else {
+                        Log.w(TAG, "Ignored POST bridge message from $sourceOrigin (mainFrame=$isMainFrame)")
+                    }
+                }
+            } else {
+                Log.e(TAG, "This Android System WebView does not support the secure POST bridge")
+            }
+
             webViewClient = object : WebViewClient() {
                 override fun shouldInterceptRequest(
                     view: WebView,
@@ -117,17 +163,17 @@ class MainActivity : Activity() {
                     view: WebView,
                     request: WebResourceRequest
                 ): Boolean {
-                    val uri = request.url
-                    if (uri.scheme == "https" && uri.host == ASSET_DOMAIN) {
-                        return false
-                    }
+                    // Only apply the external-navigation policy to top-level page navigations.
+                    // Images, scripts, stylesheets, and iframe/subframe requests stay in WebView.
+                    // Android WebView does not invoke this callback for POST navigations.
+                    if (!request.isForMainFrame) return false
 
-                    if (request.isForMainFrame &&
-                        (uri.scheme == "https" || uri.scheme == "http" || uri.scheme == "mailto" || uri.scheme == "tel")
-                    ) {
-                        return openExternalLink(uri)
-                    }
-                    return uri.scheme != "https" && uri.scheme != "http"
+                    val uri = request.url
+                    if (isTrustedAssetUrl(uri)) return false
+
+                    showExternalNavigationConfirmation(uri)
+                    // Cancel the WebView navigation until the user explicitly approves it.
+                    return true
                 }
 
                 override fun onPageFinished(view: WebView, url: String) {
@@ -330,14 +376,310 @@ class MainActivity : Activity() {
         )
     }
 
-    private fun openExternalLink(uri: Uri): Boolean {
-        return try {
-            startActivity(Intent(Intent.ACTION_VIEW, uri))
-            true
-        } catch (error: Exception) {
-            Log.w(TAG, "No activity can open $uri", error)
-            true
+    private fun isTrustedAssetUrl(uri: Uri): Boolean {
+        return uri.scheme?.equals("https", ignoreCase = true) == true &&
+            uri.host?.equals(ASSET_DOMAIN, ignoreCase = true) == true &&
+            (uri.port == -1 || uri.port == 443) &&
+            uri.userInfo == null
+    }
+
+    private fun showExternalNavigationConfirmation(uri: Uri) {
+        // Avoid stacking dialogs if a page emits several navigation requests at once.
+        if (externalNavigationDialog?.isShowing == true) return
+
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.external_navigation_title))
+            .setMessage(getString(R.string.external_navigation_message) + "\n" + uri.toString())
+            .setPositiveButton(getString(R.string.external_navigation_allow)) { _, _ ->
+                openExternalLink(uri)
+            }
+            .setNegativeButton(getString(R.string.external_navigation_cancel), null)
+            .create()
+
+        externalNavigationDialog = dialog
+        dialog.setOnDismissListener {
+            if (externalNavigationDialog === dialog) {
+                externalNavigationDialog = null
+            }
         }
+        dialog.show()
+    }
+
+    private fun openExternalLink(uri: Uri) {
+        try {
+            startActivity(Intent(Intent.ACTION_VIEW, uri))
+        } catch (error: Exception) {
+            Log.w(TAG, "No external activity can open $uri", error)
+            Toast.makeText(
+                this,
+                getString(R.string.external_navigation_unavailable),
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+
+    private fun isTrustedAssetOrigin(uri: Uri): Boolean {
+        return uri.scheme?.equals("https", ignoreCase = true) == true &&
+            uri.host?.equals(ASSET_DOMAIN, ignoreCase = true) == true &&
+            (uri.port == -1 || uri.port == 443) &&
+            uri.userInfo == null
+    }
+
+    private fun handlePostBridgeMessage(rawMessage: String?) {
+        if (rawMessage.isNullOrBlank() || rawMessage.toByteArray(StandardCharsets.UTF_8).size > MAX_POST_BRIDGE_MESSAGE_BYTES) {
+            showPostBridgeError(getString(R.string.external_post_invalid_message))
+            return
+        }
+
+        try {
+            val payload = JSONObject(rawMessage)
+            val targetUrl = payload.optString("url").trim()
+            val method = payload.optString("method", "POST").uppercase(Locale.ROOT)
+            if (method != "POST") {
+                throw IllegalArgumentException("Only POST requests are supported")
+            }
+            if (targetUrl.isBlank() || targetUrl.length > MAX_EXTERNAL_URL_LENGTH) {
+                throw IllegalArgumentException("Invalid target URL")
+            }
+
+            val targetUri = Uri.parse(targetUrl)
+            val scheme = targetUri.scheme?.lowercase(Locale.ROOT)
+            if (!targetUri.isHierarchical || scheme !in setOf("http", "https") ||
+                targetUri.host.isNullOrBlank() || targetUri.userInfo != null ||
+                targetUri.host.equals(ASSET_DOMAIN, ignoreCase = true)
+            ) {
+                throw IllegalArgumentException("POST target must be an external HTTP(S) URL")
+            }
+
+            val data = payload.optJSONObject("data")
+                ?: throw IllegalArgumentException("POST data must be a JSON object")
+            val fields = mutableListOf<Pair<String, String>>()
+            val keys = data.keys()
+            var totalFieldBytes = 0
+            while (keys.hasNext()) {
+                val key = keys.next()
+                if (key.isBlank() || key.length > MAX_POST_FIELD_NAME_LENGTH || fields.size >= MAX_POST_FIELD_COUNT) {
+                    throw IllegalArgumentException("Invalid POST field name or too many fields")
+                }
+
+                val rawValue = data.get(key)
+                val value = when (rawValue) {
+                    JSONObject.NULL -> ""
+                    is String, is Number, is Boolean -> rawValue.toString()
+                    else -> throw IllegalArgumentException("POST field values must be strings, numbers, booleans, or null")
+                }
+                if (value.length > MAX_POST_FIELD_VALUE_LENGTH) {
+                    throw IllegalArgumentException("POST field value is too long")
+                }
+                totalFieldBytes += key.toByteArray(StandardCharsets.UTF_8).size
+                totalFieldBytes += value.toByteArray(StandardCharsets.UTF_8).size
+                if (totalFieldBytes > MAX_POST_BODY_BYTES) {
+                    throw IllegalArgumentException("POST data is too large")
+                }
+                fields += key to value
+            }
+
+            showExternalPostConfirmation(targetUri, fields)
+        } catch (error: Exception) {
+            Log.w(TAG, "Rejected POST bridge message", error)
+            showPostBridgeError(getString(R.string.external_post_invalid_message))
+        }
+    }
+
+    private fun showExternalPostConfirmation(uri: Uri, fields: List<Pair<String, String>>) {
+        // Use the same confirmation surface as ordinary external page navigations.
+        if (externalNavigationDialog?.isShowing == true) return
+
+        val message = getString(R.string.external_post_navigation_message) + "\n" + uri.toString()
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.external_navigation_title))
+            .setMessage(message)
+            .setPositiveButton(getString(R.string.external_navigation_allow)) { _, _ ->
+                openExternalPost(uri, fields)
+            }
+            .setNegativeButton(getString(R.string.external_navigation_cancel), null)
+            .create()
+
+        externalNavigationDialog = dialog
+        dialog.setOnDismissListener {
+            if (externalNavigationDialog === dialog) {
+                externalNavigationDialog = null
+            }
+        }
+        dialog.show()
+    }
+
+    private fun openExternalPost(uri: Uri, fields: List<Pair<String, String>>) {
+        var token: String? = null
+        try {
+            cleanupExpiredPostRequests()
+            if (pendingExternalPosts.size >= MAX_PENDING_POST_REQUESTS) {
+                throw IllegalStateException("Too many pending POST requests")
+            }
+
+            val port = ensurePostBridgeServer()
+            token = UUID.randomUUID().toString().replace("-", "")
+            pendingExternalPosts[token] = PendingPostRequest(
+                targetUri = uri,
+                fields = fields,
+                createdAtElapsedRealtime = SystemClock.elapsedRealtime()
+            )
+
+            val bridgeUri = Uri.parse("http://127.0.0.1:$port/post/$token")
+            startActivity(Intent(Intent.ACTION_VIEW, bridgeUri))
+        } catch (error: Exception) {
+            token?.let { pendingExternalPosts.remove(it) }
+            Log.w(TAG, "Unable to launch external POST bridge for $uri", error)
+            showPostBridgeError(getString(R.string.external_navigation_unavailable))
+        }
+    }
+
+    private fun ensurePostBridgeServer(): Int {
+        synchronized(postBridgeServerLock) {
+            val current = postBridgeServer
+            if (current != null && !current.isClosed) return current.localPort
+
+            val server = ServerSocket()
+            server.reuseAddress = true
+            server.bind(InetSocketAddress(InetAddress.getByName(LOOPBACK_ADDRESS), 0))
+            postBridgeServer = server
+
+            Thread({
+                while (!server.isClosed) {
+                    try {
+                        val client = server.accept()
+                        Thread({ handlePostBridgeClient(client) }, "RequestBridgeClient").apply {
+                            isDaemon = true
+                            start()
+                        }
+                    } catch (error: SocketException) {
+                        if (!server.isClosed) Log.w(TAG, "POST bridge server socket error", error)
+                        break
+                    } catch (error: Exception) {
+                        if (!server.isClosed) Log.w(TAG, "POST bridge server error", error)
+                    }
+                }
+            }, "RequestBridgeServer").apply {
+                isDaemon = true
+                start()
+            }
+
+            return server.localPort
+        }
+    }
+
+    private fun handlePostBridgeClient(socket: Socket) {
+        socket.use { client ->
+            try {
+                client.soTimeout = POST_BRIDGE_SOCKET_TIMEOUT_MS
+                val reader = BufferedReader(
+                    InputStreamReader(client.getInputStream(), StandardCharsets.ISO_8859_1)
+                )
+                val requestLine = reader.readLine() ?: return
+                var headerBytes = requestLine.length
+                var headerLine = reader.readLine()
+                while (!headerLine.isNullOrEmpty()) {
+                    headerBytes += headerLine.length
+                    if (headerBytes > MAX_POST_BRIDGE_HEADER_BYTES) {
+                        writePostBridgeResponse(client, "431 Request Header Fields Too Large", errorPageHtml())
+                        return
+                    }
+                    headerLine = reader.readLine()
+                }
+
+                val requestParts = requestLine.split(' ', limit = 3)
+                val method = requestParts.getOrNull(0).orEmpty()
+                val path = requestParts.getOrNull(1).orEmpty().substringBefore('?')
+                val token = POST_BRIDGE_PATH_REGEX.matchEntire(path)?.groupValues?.get(1)
+                val pending = if (method == "GET" && token != null) {
+                    pendingExternalPosts.remove(token)
+                } else {
+                    null
+                }
+
+                if (pending == null ||
+                    SystemClock.elapsedRealtime() - pending.createdAtElapsedRealtime > POST_BRIDGE_TOKEN_TTL_MS
+                ) {
+                    writePostBridgeResponse(client, "404 Not Found", errorPageHtml())
+                    return
+                }
+
+                writePostBridgeResponse(client, "200 OK", buildPostFormHtml(pending))
+            } catch (error: Exception) {
+                Log.w(TAG, "Failed to handle POST bridge request", error)
+                try {
+                    writePostBridgeResponse(client, "500 Internal Server Error", errorPageHtml())
+                } catch (_: Exception) {
+                    // The client may already have disconnected.
+                }
+            }
+        }
+    }
+
+    private fun buildPostFormHtml(pending: PendingPostRequest): String = buildString {
+        append("<!doctype html><html><head><meta charset=\"utf-8\">")
+        append("<meta name=\"referrer\" content=\"no-referrer\">")
+        append("<meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">")
+        append("<title>Opening external page</title>")
+        append("<style>body{font-family:sans-serif;padding:24px;line-height:1.5}button{padding:10px 18px}</style>")
+        append("</head><body><p>正在向目标网站提交请求……</p>")
+        append("<form id=\"postForm\" method=\"POST\" accept-charset=\"UTF-8\" action=\"")
+        append(escapeHtmlAttribute(pending.targetUri.toString()))
+        append("\">")
+        for ((name, value) in pending.fields) {
+            append("<input type=\"hidden\" name=\"")
+            append(escapeHtmlAttribute(name))
+            append("\" value=\"")
+            append(escapeHtmlAttribute(value))
+            append("\">")
+        }
+        append("<noscript><button type=\"submit\">继续</button></noscript>")
+        append("</form><script>document.getElementById('postForm').submit();</script>")
+        append("</body></html>")
+    }
+
+    private fun errorPageHtml(): String =
+        "<!doctype html><html><head><meta charset=\"utf-8\"><meta name=\"referrer\" content=\"no-referrer\"></head>" +
+            "<body><p>此跳转链接已失效或已使用，请返回游戏重试。</p></body></html>"
+
+    private fun escapeHtmlAttribute(value: String): String = value
+        .replace("&", "&amp;")
+        .replace("\"", "&quot;")
+        .replace("'", "&#39;")
+        .replace("<", "&lt;")
+        .replace(">", "&gt;")
+
+    private fun writePostBridgeResponse(socket: Socket, status: String, html: String) {
+        val body = html.toByteArray(StandardCharsets.UTF_8)
+        val headers = buildString {
+            append("HTTP/1.1 ").append(status).append("\r\n")
+            append("Content-Type: text/html; charset=utf-8\r\n")
+            append("Content-Length: ").append(body.size).append("\r\n")
+            append("Cache-Control: no-store, no-cache, must-revalidate\r\n")
+            append("Pragma: no-cache\r\n")
+            append("X-Content-Type-Options: nosniff\r\n")
+            append("Connection: close\r\n\r\n")
+        }.toByteArray(StandardCharsets.US_ASCII)
+        socket.getOutputStream().apply {
+            write(headers)
+            write(body)
+            flush()
+        }
+    }
+
+    private fun cleanupExpiredPostRequests() {
+        val now = SystemClock.elapsedRealtime()
+        val iterator = pendingExternalPosts.entries.iterator()
+        while (iterator.hasNext()) {
+            val entry = iterator.next()
+            if (now - entry.value.createdAtElapsedRealtime > POST_BRIDGE_TOKEN_TTL_MS) {
+                pendingExternalPosts.remove(entry.key, entry.value)
+            }
+        }
+    }
+
+    private fun showPostBridgeError(message: String) {
+        Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
     private fun recoverFromRendererExit(oldWebView: WebView) {
@@ -436,6 +778,17 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         exitDialog?.dismiss()
         exitDialog = null
+        externalNavigationDialog?.dismiss()
+        externalNavigationDialog = null
+        pendingExternalPosts.clear()
+        synchronized(postBridgeServerLock) {
+            try {
+                postBridgeServer?.close()
+            } catch (_: Exception) {
+                // Ignore shutdown errors.
+            }
+            postBridgeServer = null
+        }
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         if (::webView.isInitialized) {
             container.removeView(webView)
@@ -450,7 +803,21 @@ class MainActivity : Activity() {
     companion object {
         private const val TAG = "TyranoAndroid"
         private const val ASSET_DOMAIN = "appassets.androidplatform.net"
+        private const val ASSET_ORIGIN = "https://appassets.androidplatform.net"
         private const val LAUNCHER_URL = "https://appassets.androidplatform.net/assets/index.html"
+        private const val POST_BRIDGE_JS_OBJECT = "RequestBridge"
+        private const val LOOPBACK_ADDRESS = "127.0.0.1"
+        private const val MAX_POST_BRIDGE_MESSAGE_BYTES = 64 * 1024
+        private const val MAX_EXTERNAL_URL_LENGTH = 4096
+        private const val MAX_POST_FIELD_COUNT = 100
+        private const val MAX_POST_FIELD_NAME_LENGTH = 512
+        private const val MAX_POST_FIELD_VALUE_LENGTH = 8192
+        private const val MAX_POST_BODY_BYTES = 48 * 1024
+        private const val MAX_PENDING_POST_REQUESTS = 32
+        private const val MAX_POST_BRIDGE_HEADER_BYTES = 16 * 1024
+        private const val POST_BRIDGE_SOCKET_TIMEOUT_MS = 5000
+        private const val POST_BRIDGE_TOKEN_TTL_MS = 2 * 60 * 1000L
+        private val POST_BRIDGE_PATH_REGEX = Regex("^/post/([0-9a-f]{32})$")
         private const val BACK_PRESS_CONFIRM_WINDOW_MS = 2500L
     }
 }

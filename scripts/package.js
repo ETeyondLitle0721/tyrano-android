@@ -26,7 +26,13 @@ const APP_STRINGS = {
         exit_confirm_message: "当前位于游戏页面。请选择返回启动器或退出应用程序。",
         return_to_launcher: "返回启动器",
         exit_app: "退出应用程序",
-        missing_assets_message: "Tyrano Android\\n\\n尚未打包游戏资源。\\n\\n请先在项目根目录执行：\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\n然后重新构建 APK。"
+        external_navigation_title: "跳转到外部程序",
+        external_navigation_message: "即将打开以下地址：",
+        external_navigation_allow: "允许",
+        external_navigation_cancel: "取消",
+        external_navigation_unavailable: "没有可用于打开此地址的外部程序",
+        external_post_navigation_message: "即将使用外部程序向以下地址提交 POST 请求：",
+        external_post_invalid_message: "无法处理该外部 POST 请求，请检查目标地址和提交数据。"
     },
     "zh-hant": {
         exit_confirm_title: "結束確認",
@@ -35,7 +41,13 @@ const APP_STRINGS = {
         exit_confirm_message: "目前位於遊戲頁面。請選擇返回啟動器或結束應用程式。",
         return_to_launcher: "返回啟動器",
         exit_app: "結束應用程式",
-        missing_assets_message: "Tyrano Android\\n\\n尚未打包遊戲資源。\\n\\n請在專案根目錄執行：\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\n然後重新建置 APK。"
+        external_navigation_title: "跳轉至外部程式",
+        external_navigation_message: "即將開啟以下網址：",
+        external_navigation_allow: "允許",
+        external_navigation_cancel: "取消",
+        external_navigation_unavailable: "沒有可用於開啟此網址的外部程式",
+        external_post_navigation_message: "即將使用外部程式向以下網址提交 POST 請求：",
+        external_post_invalid_message: "無法處理此外部 POST 請求，請檢查目標網址與提交資料。"
     },
     en: {
         exit_confirm_title: "Exit confirmation",
@@ -44,7 +56,13 @@ const APP_STRINGS = {
         exit_confirm_message: "You are currently on the game page. Choose whether to return to the launcher or exit the application.",
         return_to_launcher: "Return to launcher",
         exit_app: "Exit application",
-        missing_assets_message: "Tyrano Android\\n\\nNo bundled game resources found.\\n\\nPlease run the following commands in the project root:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nThen rebuild the APK."
+        external_navigation_title: "Open in external app",
+        external_navigation_message: "The following address will be opened:",
+        external_navigation_allow: "Allow",
+        external_navigation_cancel: "Cancel",
+        external_navigation_unavailable: "No external app is available to open this address",
+        external_post_navigation_message: "A POST request will be sent to the following address via an external app:",
+        external_post_invalid_message: "Unable to handle this external POST request. Please check the target address and submitted data."
     },
     ja: {
         exit_confirm_title: "終了の確認",
@@ -53,7 +71,13 @@ const APP_STRINGS = {
         exit_confirm_message: "現在ゲーム画面です。ランチャーに戻るか、アプリケーションを終了するか選択してください。",
         return_to_launcher: "ランチャーに戻る",
         exit_app: "アプリケーションを終了",
-        missing_assets_message: "Tyrano Android\\n\\nゲームリソースが同梱されていません。\\n\\nプロジェクトのルートディレクトリで以下を実行してください：\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nその後、APK を再ビルドしてください。"
+        external_navigation_title: "外部アプリで開く",
+        external_navigation_message: "次のアドレスを開きます：",
+        external_navigation_allow: "許可",
+        external_navigation_cancel: "キャンセル",
+        external_navigation_unavailable: "このアドレスを開ける外部アプリがありません",
+        external_post_navigation_message: "次のアドレスに外部アプリから POST リクエストを送信します：",
+        external_post_invalid_message: "この外部 POST リクエストを処理できません。送信先アドレスと送信データを確認してください。"
     },
     ko: {
         exit_confirm_title: "종료 확인",
@@ -62,7 +86,13 @@ const APP_STRINGS = {
         exit_confirm_message: "현재 게임 화면입니다. 런처로 돌아가거나 애플리케이션을 종료할지 선택하세요.",
         return_to_launcher: "런처로 돌아가기",
         exit_app: "애플리케이션 종료",
-        missing_assets_message: "Tyrano Android\\n\\n게임 리소스가 포함되지 않았습니다.\\n\\n프로젝트 루트 디렉터리에서 다음 명령을 실행하세요:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\n그다음 APK를 다시 빌드하세요."
+        external_navigation_title: "외부 앱으로 열기",
+        external_navigation_message: "다음 주소를 엽니다:",
+        external_navigation_allow: "허용",
+        external_navigation_cancel: "취소",
+        external_navigation_unavailable: "이 주소를 열 수 있는 외부 앱이 없습니다",
+        external_post_navigation_message: "다음 주소로 외부 앱을 통해 POST 요청을 보냅니다:",
+        external_post_invalid_message: "이 외부 POST 요청을 처리할 수 없습니다. 대상 주소와 전송 데이터를 확인하세요."
     },
     ru: {
         exit_confirm_title: "Подтверждение выхода",
@@ -71,7 +101,13 @@ const APP_STRINGS = {
         exit_confirm_message: "Сейчас открыта страница игры. Выберите, вернуться в лаунчер или выйти из приложения.",
         return_to_launcher: "Вернуться в лаунчер",
         exit_app: "Выйти из приложения",
-        missing_assets_message: "Tyrano Android\\n\\nИгровые ресурсы не включены в сборку.\\n\\nВыполните следующие команды в корне проекта:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nЗатем пересоберите APK."
+        external_navigation_title: "Переход во внешнее приложение",
+        external_navigation_message: "Будет открыт следующий адрес:",
+        external_navigation_allow: "Разрешить",
+        external_navigation_cancel: "Отмена",
+        external_navigation_unavailable: "Нет внешнего приложения для открытия этого адреса",
+        external_post_navigation_message: "Через внешнее приложение будет отправлен POST-запрос на следующий адрес:",
+        external_post_invalid_message: "Не удалось обработать внешний POST-запрос. Проверьте адрес назначения и отправляемые данные."
     },
     de: {
         exit_confirm_title: "Beendigung bestätigen",
@@ -80,7 +116,13 @@ const APP_STRINGS = {
         exit_confirm_message: "Sie befinden sich derzeit auf der Spielseite. Wählen Sie, ob Sie zum Launcher zurückkehren oder die Anwendung beenden möchten.",
         return_to_launcher: "Zum Launcher zurückkehren",
         exit_app: "Anwendung beenden",
-        missing_assets_message: "Tyrano Android\\n\\nEs sind keine Spielressourcen gebündelt.\\n\\nFühren Sie im Projektstammverzeichnis die folgenden Befehle aus:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nDanach die APK erneut erstellen."
+        external_navigation_title: "In externer App öffnen",
+        external_navigation_message: "Die folgende Adresse wird geöffnet:",
+        external_navigation_allow: "Erlauben",
+        external_navigation_cancel: "Abbrechen",
+        external_navigation_unavailable: "Es ist keine externe App zum Öffnen dieser Adresse verfügbar",
+        external_post_navigation_message: "An die folgende Adresse wird über eine externe App eine POST-Anfrage gesendet:",
+        external_post_invalid_message: "Diese externe POST-Anfrage kann nicht verarbeitet werden. Bitte überprüfen Sie die Zieladresse und die übermittelten Daten."
     },
     fr: {
         exit_confirm_title: "Confirmation de sortie",
@@ -89,7 +131,13 @@ const APP_STRINGS = {
         exit_confirm_message: "Vous êtes actuellement sur la page du jeu. Choisissez de revenir au lanceur ou de quitter l'application.",
         return_to_launcher: "Revenir au lanceur",
         exit_app: "Quitter l'application",
-        missing_assets_message: "Tyrano Android\\n\\nAucune ressource de jeu n'a été empaquetée.\\n\\nVeuillez exécuter les commandes suivantes à la racine du projet :\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nPuis reconstruisez l'APK."
+        external_navigation_title: "Ouvrir dans une application externe",
+        external_navigation_message: "L’adresse suivante va être ouverte :",
+        external_navigation_allow: "Autoriser",
+        external_navigation_cancel: "Annuler",
+        external_navigation_unavailable: "Aucune application externe n’est disponible pour ouvrir cette adresse",
+        external_post_navigation_message: "Une requête POST va être envoyée à l’adresse suivante via une application externe :",
+        external_post_invalid_message: "Impossible de traiter cette requête POST externe. Veuillez vérifier l’adresse cible et les données envoyées."
     },
     es: {
         exit_confirm_title: "Confirmar salida",
@@ -98,7 +146,13 @@ const APP_STRINGS = {
         exit_confirm_message: "Actualmente está en la página del juego. Elija volver al iniciador o salir de la aplicación.",
         return_to_launcher: "Volver al iniciador",
         exit_app: "Salir de la aplicación",
-        missing_assets_message: "Tyrano Android\\n\\nNo hay recursos del juego incluidos.\\n\\nEjecute los siguientes comandos en la raíz del proyecto:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nLuego vuelva a compilar el APK."
+        external_navigation_title: "Abrir en una aplicación externa",
+        external_navigation_message: "Se abrirá la siguiente dirección:",
+        external_navigation_allow: "Permitir",
+        external_navigation_cancel: "Cancelar",
+        external_navigation_unavailable: "No hay ninguna aplicación externa disponible para abrir esta dirección",
+        external_post_navigation_message: "Se enviará una solicitud POST a la siguiente dirección mediante una aplicación externa:",
+        external_post_invalid_message: "No se puede procesar esta solicitud POST externa. Compruebe la dirección de destino y los datos enviados."
     },
     "pt-br": {
         exit_confirm_title: "Confirmar saída",
@@ -107,7 +161,13 @@ const APP_STRINGS = {
         exit_confirm_message: "Você está na página do jogo atualmente. Escolha voltar ao iniciador ou sair do aplicativo.",
         return_to_launcher: "Voltar ao iniciador",
         exit_app: "Sair do aplicativo",
-        missing_assets_message: "Tyrano Android\\n\\nNenhum recurso do jogo foi incluído.\\n\\nExecute os seguintes comandos na raiz do projeto:\\npnpm install --frozen-lockfile\\npnpm run prepare:game -- <game_id>\\npnpm run android:assets\\n\\nEm seguida, reconstrua o APK."
+        external_navigation_title: "Abrir em aplicativo externo",
+        external_navigation_message: "O seguinte endereço será aberto:",
+        external_navigation_allow: "Permitir",
+        external_navigation_cancel: "Cancelar",
+        external_navigation_unavailable: "Não há nenhum aplicativo externo disponível para abrir este endereço",
+        external_post_navigation_message: "Uma solicitação POST será enviada ao seguinte endereço por meio de um aplicativo externo:",
+        external_post_invalid_message: "Não é possível processar esta solicitação POST externa. Verifique o endereço de destino e os dados enviados."
     }
 };
 const DEFAULT_APP_NAME = "Tyrano Android";

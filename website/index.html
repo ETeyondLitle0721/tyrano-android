@@ -633,8 +633,7 @@
         async function launchGame(lang, isFullscreen) {
             const langParam = autoTransSupported ? lang.toUpperCase() : "default";
             const params = new URLSearchParams({
-                lang: langParam,
-                game_id: String(GAME.game_id ?? GAME.id),
+                lang: langParam, game_id: String(GAME.id),
                 "fullscreen": isFullscreen ? "yes" : "no"
             });
             location.replace(`./game.html?${params}`);
