@@ -18,10 +18,23 @@
         <section class="section">
             <h2 class="section-title" id="label-game-info">游戏信息</h2>
             <div class="game">
-                <img class="game-cover" id="game-cover" src="./res/cover.png">
+                <div class="identity-pair">
+                    <div class="identity-card">
+                        <img class="author-avatar" id="author-avatar" src="./res/avatar.jpeg">
+                        <div class="identity-name">
+                            <p class="game-author" id="game-author"></p>
+                            <a class="identity-link" id="author-link" href="#" target="_blank" rel="noopener noreferrer">作者链接</a>
+                        </div>
+                    </div>
+                    <div class="identity-card">
+                        <img class="game-cover" id="game-cover" src="./res/cover.png">
+                        <div class="identity-name">
+                            <h3 class="game-title" id="game-title"></h3>
+                            <a class="identity-link" id="game-link" href="#" target="_blank" rel="noopener noreferrer">游戏链接</a>
+                        </div>
+                    </div>
+                </div>
                 <div class="game-info">
-                    <h3 class="game-title" id="game-title"></h3>
-                    <p class="game-author" id="game-author"></p>
                     <label class="fullscreen-row" style="text-align: center;">
                         <input type="checkbox" id="compact-intro">
                         <span id="label-compact-intro">紧凑显示（合并连续换行）</span>
@@ -55,6 +68,25 @@
                 console.error("无法加载 strings.json 或 info.json：", error);
             }
             document.getElementById("game-author").textContent = GAME.author ?? "";
+            const authorAvatar = document.getElementById("author-avatar");
+            authorAvatar.alt = GAME.author ?? "";
+            authorAvatar.addEventListener("error", () => {
+                authorAvatar.hidden = true;
+            });
+            const authorLink = document.getElementById("author-link");
+            const authorUrl = `https://novelgame.jp/users/profile/${GAME.author_id ?? ""}`;
+            authorLink.href = authorUrl;
+            authorLink.addEventListener("click", (event) => {
+                event.preventDefault();
+                window.open(authorUrl, "_blank", "noopener,noreferrer");
+            });
+            const gameLink = document.getElementById("game-link");
+            const gameUrl = `https://novelgame.jp/games/show/${GAME.id ?? ""}`;
+            gameLink.href = gameUrl;
+            gameLink.addEventListener("click", (event) => {
+                event.preventDefault();
+                window.open(gameUrl, "_blank", "noopener,noreferrer");
+            });
             selectLanguage(selectedLang, false);
             await initLauncher();
         })();

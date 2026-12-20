@@ -236,6 +236,8 @@ function applyUiLanguage(lang) {
         : (ui.currentLanguageSection || ui.languageSection);
     document.getElementById("label-game-info").textContent = ui.gameInfoSection;
     cover.alt = ui.coverAlt;
+    document.getElementById("author-link").textContent = ui.authorLinkLabel ?? "";
+    document.getElementById("game-link").textContent = ui.gameLinkLabel ?? "";
     document.getElementById("label-display-mode").textContent = ui.displayModeSection;
     document.getElementById("label-fullscreen").textContent = ui.fullscreenLabel;
     document.getElementById("label-compact-intro").textContent =

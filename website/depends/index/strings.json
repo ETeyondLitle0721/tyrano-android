@@ -190,5 +190,29 @@
 		"fr": "Affichage compact (regrouper les sauts de ligne consécutifs)",
 		"es": "Visualización compacta (unir saltos de línea consecutivos)",
 		"pt-br": "Exibição compacta (agrupar quebras de linha consecutivas)"
+	},
+	"authorLinkLabel": {
+		"zh-hans": "作者链接",
+		"zh-hant": "作者連結",
+		"en": "Author link",
+		"ja": "作者リンク",
+		"ko": "작성자 링크",
+		"ru": "Ссылка на автора",
+		"de": "Autor-Link",
+		"fr": "Lien de l'auteur",
+		"es": "Enlace del autor",
+		"pt-br": "Link do autor"
+	},
+	"gameLinkLabel": {
+		"zh-hans": "游戏链接",
+		"zh-hant": "遊戲連結",
+		"en": "Game link",
+		"ja": "ゲームリンク",
+		"ko": "게임 링크",
+		"ru": "Ссылка на игру",
+		"de": "Spiel-Link",
+		"fr": "Lien du jeu",
+		"es": "Enlace del juego",
+		"pt-br": "Link do jogo"
 	}
 }
