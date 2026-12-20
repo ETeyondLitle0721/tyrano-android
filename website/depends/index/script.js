@@ -195,8 +195,11 @@ const savedSettings = loadSettings();
 const hasSavedLang = VALID_LANGS.has(savedSettings.lang);
 let selectedLang = hasSavedLang ? savedSettings.lang : detectBrowserLanguage();
 const initialFullscreen = typeof savedSettings.fullscreen === "boolean" ? savedSettings.fullscreen : false;
-const shouldSkipLauncher = savedSettings.skipLauncher === true;
-const returnedFromGame = new URLSearchParams(location.search).get("from_back") === "yes";
+const queryParams = new URLSearchParams(location.search);
+// 存档管理器的“返回游戏”入口：仅在本次加载中复用“之后都这样”的自动进入逻辑，不写入 skipLauncher。
+const returnToGame = queryParams.get("return_to_game") === "yes";
+const shouldSkipLauncher = savedSettings.skipLauncher === true || returnToGame;
+const returnedFromGame = !returnToGame && queryParams.get("from_back") === "yes";
 
 const fullscreenCheckbox = document.getElementById("fullscreen");
 fullscreenCheckbox.checked = initialFullscreen;

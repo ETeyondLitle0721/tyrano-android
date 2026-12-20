@@ -68,6 +68,25 @@ body {
     background: var(--accent-soft);
 }
 
+.header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.back-to-game {
+    color: #1a1418;
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 600;
+}
+
+.back-to-game:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    filter: brightness(1.08);
+}
+
 .notice {
     margin: 0 0 18px;
     padding: 12px 14px;

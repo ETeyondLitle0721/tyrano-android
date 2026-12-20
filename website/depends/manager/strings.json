@@ -35,6 +35,18 @@
 		"es": "Volver al lanzador",
 		"pt-br": "Voltar ao inicializador"
 	},
+	"backToGame": {
+		"zh-hans": "返回游戏",
+		"zh-hant": "返回遊戲",
+		"en": "Back to Game",
+		"ja": "ゲームに戻る",
+		"ko": "게임으로 돌아가기",
+		"ru": "Вернуться в игру",
+		"de": "Zurück zum Spiel",
+		"fr": "Retour au jeu",
+		"es": "Volver al juego",
+		"pt-br": "Voltar ao jogo"
+	},
 	"noticeText": {
 		"zh-hans": "备份是某一时刻游戏存档的完整快照。启动器设置与本管理器数据不会被备份或覆盖；恢复会丢弃当前未备份的游戏进度。",
 		"zh-hant": "備份是某一時刻遊戲存檔的完整快照。啟動器設定與本管理器資料不會被備份或覆蓋；恢復會捨棄當前未備份的遊戲進度。",

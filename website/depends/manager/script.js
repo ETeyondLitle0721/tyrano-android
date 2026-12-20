@@ -103,6 +103,7 @@ function applyLanguage() {
     };
     setText("page-title", t("pageTitle"));
     setText("manager-title", t("managerTitle"));
+    setText("back-to-game", t("backToGame"));
     setText("back-to-launcher", t("backToLauncher"));
     setText("notice-text", t("noticeText"));
     setText("label-create", t("createSection"));
