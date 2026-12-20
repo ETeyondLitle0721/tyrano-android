@@ -36,7 +36,7 @@ const MIPMAP_DIRS = [
 const MIPMAP_ANYDPI_V26_DIR = path.join(ANDROID_RES_DIR, "mipmap-anydpi-v26");
 const LAUNCHER_ICON_NAMES = ["ic_launcher.png", "ic_launcher_round.png"];
 const ADAPTIVE_ICON_NAMES = ["ic_launcher.xml", "ic_launcher_round.xml"];
-const KEEP_WEBSITE_FILES = new Set(["index.html", "game.html", "strings.json"]);
+const KEEP_WEBSITE_FILES = new Set(["index.html", "game.html", "depends"]);
 
 function removeEmptyDirectory(directory) {
     if (!fs.existsSync(directory)) return;

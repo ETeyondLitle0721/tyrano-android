@@ -29,7 +29,7 @@ const TRANSLATION_CHECK_URL = "https://novelgame.jp/trans/api_check_trans";
 const TRANSLATION_GET_URL = "https://novelgame.jp/trans/api_get_trans";
 const TRANSLATION_INTERVAL_MS = 500;
 const TEXT_XML_NS = "urn:tyrano-android:translations:1";
-const protectedWebsiteFiles = new Set(["index.html", "game.html", "strings.json", "info.json"]);
+const protectedWebsiteFiles = new Set(["index.html", "game.html", "depends"]);
 
 // 运行时按列表替换 website 中已存在的游戏文件；源文件在脚本运行时读取。
 const FILE_REPLACEMENTS = [
@@ -822,7 +822,12 @@ async function stagePrepare(id, localSourceArchive, metadata) {
         for (const packedPath of asar.listPackage(asarPath)) {
             const relative = packedPath.replace(/^[\\/]/, "").replace(/\\/g, "/");
             const isRootDesktopIcon = !relative.includes("/") && /\.(?:ico|icns)$/i.test(relative);
-            if (!relative || excludedRootFiles.has(relative) || relative.startsWith("node_modules/") || isRootDesktopIcon) continue;
+            const isReservedDependsPath = relative === "depends" || relative.startsWith("depends/");
+            if (!relative
+                || excludedRootFiles.has(relative)
+                || isReservedDependsPath
+                || relative.startsWith("node_modules/")
+                || isRootDesktopIcon) continue;
 
             if (relative.split("/").some((segment) => invalidSegmentPattern.test(segment))) {
                 logger.twarn("跳过 ASAR 中名称不合法的路径:", relative);

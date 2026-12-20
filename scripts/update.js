@@ -9,7 +9,7 @@ import logger from "./depends/logger.js";
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEBSITE_DIR = path.join(ROOT, "website");
 const GAME_JSON_PATH = path.join(WEBSITE_DIR, "info.json");
-const PROTECTED_WEBSITE_FILES = new Set(["index.html", "game.html", "strings.json"]);
+const PROTECTED_WEBSITE_FILES = new Set(["index.html", "game.html", "depends"]);
 const TEXT_XML_NS = "urn:tyrano-android:translations:1";
 
 const [baseTag, textsAssetName] = process.argv.slice(2).filter((arg) => arg !== "--");
@@ -130,6 +130,7 @@ function copyExtractedAssets(extractedAssetsDir) {
         filter(source) {
             const relative = path.relative(extractedAssetsDir, source).split(path.sep).join("/");
             if (relative === "index.html" || relative === "game.html") return false;
+            if (relative === "depends" || relative.startsWith("depends/")) return false;
             return !source.split(path.sep).includes(".DS_Store");
         }
     });

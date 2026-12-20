@@ -1,0 +1,231 @@
+:root {
+    --bg: #12131a;
+    --panel: #1c1e28;
+    --panel-border: #2c3040;
+    --text: #e8e9ef;
+    --muted: #9498a8;
+    --accent: #e0a0a0;
+    --accent-soft: rgba(224, 160, 160, 0.14);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    color: var(--text);
+    background: radial-gradient(circle at 50% 0%, #262335 0%, var(--bg) 60%);
+    font-family: "Segoe UI", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    font-size: 14px;
+    -webkit-font-smoothing: antialiased;
+}
+
+.launcher {
+    width: 100%;
+    max-width: 660px;
+    padding: 26px 28px;
+    border: 1px solid var(--panel-border);
+    border-radius: 16px;
+    background: var(--panel);
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.45);
+}
+
+.notice {
+    margin: 0 0 18px;
+    padding: 12px 14px;
+    border: 1px solid var(--panel-border);
+    border-radius: 10px;
+    color: var(--muted);
+    background: rgba(255, 255, 255, 0.02);
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.notice a {
+    color: var(--accent);
+}
+
+header {
+    margin-bottom: 20px;
+}
+
+header h1 {
+    margin: 0 0 4px;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+header p {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+}
+
+.section {
+    margin-top: 18px;
+}
+
+.section-title {
+    margin: 0 0 10px;
+    color: var(--muted);
+    font-size: 12px;
+    letter-spacing: 1px;
+}
+
+.language-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.lang {
+    padding: 6px 12px;
+    border: 1px solid var(--panel-border);
+    border-radius: 999px;
+    color: var(--muted);
+    background: transparent;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: color .15s, border-color .15s, background .15s;
+}
+
+.lang:hover {
+    color: var(--text);
+    border-color: var(--accent);
+}
+
+.lang.active {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.game {
+    display: flex;
+    gap: 16px;
+    padding: 14px;
+    border: 1px solid var(--panel-border);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.02);
+    flex-direction: column;
+    align-items: center;
+}
+
+.game-cover {
+    flex: none;
+    height: 96px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: linear-gradient(160deg, #3a3040, #1a1c26);
+}
+
+.game-info {
+    width: 100%;
+    text-align: center;
+}
+
+.game-title {
+    margin: 2px 0 2px;
+    font-size: 17px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.game-author {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-size: 11px;
+}
+
+.game-intro {
+    margin: 0;
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    white-space: pre-line;
+    text-align: left;
+    overflow-wrap: anywhere;
+}
+
+.game-intro a {
+    color: var(--accent);
+    text-decoration: underline;
+}
+
+.fullscreen-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.fullscreen-row input {
+    width: 16px;
+    height: 16px;
+    margin: 0;
+    accent-color: var(--accent);
+    cursor: pointer;
+}
+
+.hint {
+    margin: 8px 0 0 24px;
+    color: #b99a7a;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.start,
+.always-this-way {
+    padding: 11px 16px;
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 600;
+    font-size: 14px;
+    cursor: pointer;
+    transition: filter .15s, background .15s, border-color .15s;
+}
+
+.start {
+    flex: 1;
+    border: none;
+    color: #1a1418;
+    background: var(--accent);
+}
+
+.always-this-way {
+    border: 1px solid var(--panel-border);
+    color: var(--text);
+    background: transparent;
+    white-space: nowrap;
+}
+
+.always-this-way:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.start:hover {
+    filter: brightness(1.08);
+}
+
+.start:disabled,
+.always-this-way:disabled {
+    opacity: .5;
+    cursor: default;
+    filter: none;
+}

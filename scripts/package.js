@@ -29,6 +29,12 @@ const ANDROID_LAUNCHER_ICON_DIRS = [
     "mipmap-xxxhdpi"
 ];
 const LAUNCHER_ICON_NAMES = ["ic_launcher.png", "ic_launcher_round.png"];
+const WEBSITE_DEPENDS_FILES = [
+    path.join("depends", "index", "script.js"),
+    path.join("depends", "index", "style.css"),
+    path.join("depends", "index", "strings.json"),
+    path.join("depends", "game", "translate.js")
+];
 
 function fail(message) {
     console.error(`\n[android:assets] ${message}\n`);
@@ -81,6 +87,11 @@ function installLauncherIcon() {
 if (!fs.existsSync(path.join(WEBSITE_DIR, "index.html")) ||
     !fs.existsSync(path.join(WEBSITE_DIR, "game.html"))) {
     fail("website/index.html 或 website/game.html 不存在。请先运行 Node.js prepare 阶段。");
+}
+for (const relative of WEBSITE_DEPENDS_FILES) {
+    if (!fs.existsSync(path.join(WEBSITE_DIR, relative))) {
+        fail(`website/${relative.split(path.sep).join("/")} 不存在。请恢复 website/depends 下的拆分文件。`);
+    }
 }
 
 if (!fs.existsSync(path.join(WEBSITE_DIR, "texts.xml"))) {
