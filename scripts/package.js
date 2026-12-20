@@ -6,6 +6,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEBSITE_DIR = path.join(ROOT, "website");
 const ANDROID_ASSETS_DIR = path.join(ROOT, "android", "app", "src", "main", "assets");
 const ANDROID_RES_DIR = path.join(ROOT, "android", "app", "src", "main", "res");
+const STRINGS_PATH = path.join(ROOT, "./scripts/depends/strings.json");
 const ANDROID_LOCALES = {
     en: "values-en",
     "zh-hans": "values-zh-rCN",
@@ -17,180 +18,6 @@ const ANDROID_LOCALES = {
     es: "values-es",
     "pt-br": "values-pt-rBR",
     ja: "values-ja"
-};
-const APP_STRINGS = {
-    "zh-hans": {
-        exit_confirm_title: "退出确认",
-        dialog_source_launcher: "来自启动器",
-        dialog_source_game: "来自游戏页面",
-        exit_confirm_message: "当前位于游戏页面，请选择您的操作。",
-        return_to_launcher: "返回启动器",
-        exit_app: "退出应用程序",
-        external_navigation_title: "跳转到外部程序",
-        external_navigation_message: "即将打开以下地址：",
-        external_navigation_allow: "允许",
-        external_navigation_cancel: "取消",
-        external_navigation_unavailable: "没有可用于打开此地址的外部程序",
-        external_post_navigation_message: "即将使用外部程序向以下地址提交请求：",
-        external_post_submitting_message: "正在向目标网站提交请求……",
-        external_post_invalid_message: "无法处理该外部请求，请检查目标地址和提交数据。"
-    },
-    "zh-hant": {
-        exit_confirm_title: "結束確認",
-        dialog_source_launcher: "來自啟動器",
-        dialog_source_game: "來自遊戲頁面",
-        exit_confirm_message: "目前位於遊戲頁面，請選擇您的操作。",
-        return_to_launcher: "返回啟動器",
-        exit_app: "結束應用程式",
-        external_navigation_title: "跳轉至外部程式",
-        external_navigation_message: "即將開啟以下網址：",
-        external_navigation_allow: "允許",
-        external_navigation_cancel: "取消",
-        external_navigation_unavailable: "沒有可用於開啟此網址的外部程式",
-        external_post_navigation_message: "即將使用外部程式向以下網址提交請求：",
-        external_post_submitting_message: "正在向目標網站提交請求……",
-        external_post_invalid_message: "無法處理此外部請求，請檢查目標網址與提交資料。"
-    },
-    en: {
-        exit_confirm_title: "Exit confirmation",
-        dialog_source_launcher: "From launcher",
-        dialog_source_game: "From game page",
-        exit_confirm_message: "You are currently on the game page. Please select your action.",
-        return_to_launcher: "Return to launcher",
-        exit_app: "Exit application",
-        external_navigation_title: "Open in external app",
-        external_navigation_message: "The following address will be opened:",
-        external_navigation_allow: "Allow",
-        external_navigation_cancel: "Cancel",
-        external_navigation_unavailable: "No external app is available to open this address",
-        external_post_navigation_message: "A request will be sent to the following address via an external app:",
-        external_post_submitting_message: "Submitting the request to the target website...",
-        external_post_invalid_message: "Unable to handle this external request. Please check the target address and submitted data."
-    },
-    ja: {
-        exit_confirm_title: "終了の確認",
-        dialog_source_launcher: "ランチャーから",
-        dialog_source_game: "ゲーム画面から",
-        exit_confirm_message: "現在、ゲームページにいます。行いたい操作を選択してください。",
-        return_to_launcher: "ランチャーに戻る",
-        exit_app: "アプリケーションを終了",
-        external_navigation_title: "外部アプリで開く",
-        external_navigation_message: "次のアドレスを開きます：",
-        external_navigation_allow: "許可",
-        external_navigation_cancel: "キャンセル",
-        external_navigation_unavailable: "このアドレスを開ける外部アプリがありません",
-        external_post_navigation_message: "次のアドレスに外部アプリからリクエストを送信します：",
-        external_post_submitting_message: "対象のウェブサイトにリクエストを送信しています……",
-        external_post_invalid_message: "この外部リクエストを処理できません。送信先アドレスと送信データを確認してください。"
-    },
-    ko: {
-        exit_confirm_title: "종료 확인",
-        dialog_source_launcher: "런처에서",
-        dialog_source_game: "게임 화면에서",
-        exit_confirm_message: "현재 게임 페이지에 있습니다. 수행하고자 하는 작업을 선택해 주세요.",
-        return_to_launcher: "런처로 돌아가기",
-        exit_app: "애플리케이션 종료",
-        external_navigation_title: "외부 앱으로 열기",
-        external_navigation_message: "다음 주소를 엽니다:",
-        external_navigation_allow: "허용",
-        external_navigation_cancel: "취소",
-        external_navigation_unavailable: "이 주소를 열 수 있는 외부 앱이 없습니다",
-        external_post_navigation_message: "다음 주소로 외부 앱을 통해 요청을 보냅니다:",
-        external_post_submitting_message: "대상 웹사이트에 요청을 제출하는 중……",
-        external_post_invalid_message: "이 외부 요청을 처리할 수 없습니다. 대상 주소와 전송 데이터를 확인하세요."
-    },
-    ru: {
-        exit_confirm_title: "Подтверждение выхода",
-        dialog_source_launcher: "Из лаунчера",
-        dialog_source_game: "Со страницы игры",
-        exit_confirm_message: "Вы находитесь на странице игры. Выберите, что вы хотите сделать.",
-        return_to_launcher: "Вернуться в лаунчер",
-        exit_app: "Выйти из приложения",
-        external_navigation_title: "Переход во внешнее приложение",
-        external_navigation_message: "Будет открыт следующий адрес:",
-        external_navigation_allow: "Разрешить",
-        external_navigation_cancel: "Отмена",
-        external_navigation_unavailable: "Нет внешнего приложения для открытия этого адреса",
-        external_post_navigation_message: "Через внешнее приложение будет отправлен запрос на следующий адрес:",
-        external_post_submitting_message: "Отправка запроса на целевой сайт……",
-        external_post_invalid_message: "Не удалось обработать внешний запрос. Проверьте адрес назначения и отправляемые данные."
-    },
-    de: {
-        exit_confirm_title: "Beendigung bestätigen",
-        dialog_source_launcher: "Vom Launcher",
-        dialog_source_game: "Von der Spielseite",
-        exit_confirm_message: "Du befindest dich aktuell auf der Spieleseite. Bitte wähle die Aktion aus, die du ausführen möchtest.",
-        return_to_launcher: "Zum Launcher zurückkehren",
-        exit_app: "Anwendung beenden",
-        external_navigation_title: "In externer App öffnen",
-        external_navigation_message: "Die folgende Adresse wird geöffnet:",
-        external_navigation_allow: "Erlauben",
-        external_navigation_cancel: "Abbrechen",
-        external_navigation_unavailable: "Es ist keine externe App zum Öffnen dieser Adresse verfügbar",
-        external_post_navigation_message: "An die folgende Adresse wird über eine externe App eine Anfrage gesendet:",
-        external_post_submitting_message: "Die Anfrage wird an die Zielwebsite gesendet……",
-        external_post_invalid_message: "Diese externe Anfrage kann nicht verarbeitet werden. Bitte überprüfen Sie die Zieladresse und die übermittelten Daten."
-    },
-    fr: {
-        exit_confirm_title: "Confirmation de sortie",
-        dialog_source_launcher: "Depuis le lanceur",
-        dialog_source_game: "Depuis la page du jeu",
-        exit_confirm_message: "Vous êtes actuellement sur la page du jeu. Veuillez sélectionner l'action que vous souhaitez effectuer.",
-        return_to_launcher: "Revenir au lanceur",
-        exit_app: "Quitter l'application",
-        external_navigation_title: "Ouvrir dans une application externe",
-        external_navigation_message: "L’adresse suivante va être ouverte :",
-        external_navigation_allow: "Autoriser",
-        external_navigation_cancel: "Annuler",
-        external_navigation_unavailable: "Aucune application externe n’est disponible pour ouvrir cette adresse",
-        external_post_navigation_message: "Une requête va être envoyée à l’adresse suivante via une application externe :",
-        external_post_submitting_message: "Envoi de la requête vers le site cible……",
-        external_post_invalid_message: "Impossible de traiter cette requête externe. Veuillez vérifier l’adresse cible et les données envoyées."
-    },
-    es: {
-        exit_confirm_title: "Confirmar salida",
-        dialog_source_launcher: "Desde el iniciador",
-        dialog_source_game: "Desde la página del juego",
-        exit_confirm_message: "Te encuentras actualmente en la página del juego. Por favor, selecciona la acción que deseas realizar.",
-        return_to_launcher: "Volver al iniciador",
-        exit_app: "Salir de la aplicación",
-        external_navigation_title: "Abrir en una aplicación externa",
-        external_navigation_message: "Se abrirá la siguiente dirección:",
-        external_navigation_allow: "Permitir",
-        external_navigation_cancel: "Cancelar",
-        external_navigation_unavailable: "No hay ninguna aplicación externa disponible para abrir esta dirección",
-        external_post_navigation_message: "Se enviará una solicitud a la siguiente dirección mediante una aplicación externa:",
-        external_post_submitting_message: "Enviando la solicitud al sitio de destino……",
-        external_post_invalid_message: "No se puede procesar esta solicitud externa. Compruebe la dirección de destino y los datos enviados."
-    },
-    "pt-br": {
-        exit_confirm_title: "Confirmar saída",
-        dialog_source_launcher: "Do iniciador",
-        dialog_source_game: "Da página do jogo",
-        exit_confirm_message: "Você está, no momento, na página do jogo. Selecione a ação que deseja realizar.",
-        return_to_launcher: "Voltar ao iniciador",
-        exit_app: "Sair do aplicativo",
-        external_navigation_title: "Abrir em aplicativo externo",
-        external_navigation_message: "O seguinte endereço será aberto:",
-        external_navigation_allow: "Permitir",
-        external_navigation_cancel: "Cancelar",
-        external_navigation_unavailable: "Não há nenhum aplicativo externo disponível para abrir este endereço",
-        external_post_navigation_message: "Uma solicitação será enviada ao seguinte endereço por meio de um aplicativo externo:",
-        external_post_submitting_message: "Enviando a solicitação para o site de destino……",
-        external_post_invalid_message: "Não é possível processar esta solicitação externa. Verifique o endereço de destino e os dados enviados."
-    }
-};
-const LAUNCHER_EXIT_MESSAGES = {
-    "zh-hans": "确定要退出应用程序吗？",
-    "zh-hant": "確定要退出應用程式嗎？",
-    en: "Are you sure you want to exit the application?",
-    ja: "アプリケーションを終了してもよろしいですか？",
-    ko: "애플리케이션을 종료하시겠습니까?",
-    ru: "Вы уверены, что хотите выйти из приложения?",
-    de: "Möchten Sie die Anwendung wirklich beenden?",
-    fr: "Voulez-vous vraiment quitter l'application ?",
-    es: "¿Está seguro de que desea salir de la aplicación?",
-    "pt-br": "Tem certeza de que deseja sair do aplicativo?"
 };
 const DEFAULT_APP_NAME = "Tyrano Android";
 const ANDROID_LAUNCHER_ICON_DIRS = [
@@ -205,6 +32,16 @@ const LAUNCHER_ICON_NAMES = ["ic_launcher.png", "ic_launcher_round.png"];
 function fail(message) {
     console.error(`\n[android:assets] ${message}\n`);
     process.exit(1);
+}
+
+let appStringsByKey;
+try {
+    appStringsByKey = JSON.parse(fs.readFileSync(STRINGS_PATH, "utf8"));
+} catch {
+    fail(`无法读取或解析 ${path.relative(ROOT, STRINGS_PATH)}。`);
+}
+if (!appStringsByKey || typeof appStringsByKey !== "object" || Array.isArray(appStringsByKey)) {
+    fail(`${path.relative(ROOT, STRINGS_PATH)} 的顶层必须是对象。`);
 }
 
 function installLauncherIcon() {
@@ -322,11 +159,12 @@ for (const [language, directory] of Object.entries(ANDROID_LOCALES)) {
     const name = String(titles[language] ?? "").trim()
         || String(titles.en ?? "").trim()
         || DEFAULT_APP_NAME;
-    const appStrings = {
-        ...(APP_STRINGS[language] ?? APP_STRINGS["zh-hans"]),
-        launcher_exit_confirm_message:
-            LAUNCHER_EXIT_MESSAGES[language] ?? LAUNCHER_EXIT_MESSAGES["zh-hans"]
-    };
+    const appStrings = Object.fromEntries(
+        Object.entries(appStringsByKey).map(([key, translations]) => [
+            key,
+            translations?.[language] ?? translations?.["zh-hans"] ?? ""
+        ])
+    );
     const strings = [
         `    <string name="app_name" formatted="false">${escapeXml(name)}</string>`,
         ...Object.entries(appStrings).map(([key, value]) =>

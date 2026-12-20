@@ -265,7 +265,7 @@ async function main() {
             fail("旧 assets/index.html 中的 GAME 对象不是有效 JSON。");
         }
 
-        const gameId = Number(game.id ?? game.game_id);
+        const gameId = Number(game.id);
         if (!Number.isSafeInteger(gameId) || gameId <= 0) {
             fail("旧 GAME 对象中的游戏 ID 无效。");
         }

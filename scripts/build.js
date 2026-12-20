@@ -28,7 +28,7 @@ const TRANSLATION_CHECK_URL = "https://novelgame.jp/trans/api_check_trans";
 const TRANSLATION_GET_URL = "https://novelgame.jp/trans/api_get_trans";
 const TRANSLATION_INTERVAL_MS = 500;
 const TEXT_XML_NS = "urn:tyrano-android:translations:1";
-const protectedWebsiteFiles = new Set(["index.html", "game.html"]);
+const protectedWebsiteFiles = new Set(["index.html", "game.html", "strings.json"]);
 
 // 运行时按列表替换 website 中已存在的游戏文件；源文件在脚本运行时读取。
 const FILE_REPLACEMENTS = [
@@ -119,8 +119,9 @@ async function getGameInfoById(id) {
             throw new Error(`游戏 ${id} 的 ${language} 页面未找到标题元数据。`);
         }
 
-        extras.description ??= description?.[1] ?? "";
         extras.cover ??= cover?.[1] ?? "";
+        extras.description ??= description?.[1] ?? "";
+
         if (avatar) {
             extras.avatar ??= new URL(avatar[1], "https://novelgame.jp/").href;
             extras.author ??= avatar[2];
@@ -147,11 +148,15 @@ async function getGameInfoById(id) {
         .map((item) => item.value);
 
     for (const item of settled) {
-        if (item.status === "rejected") logger.twarn("game_info failed:", item.reason?.message ?? item.reason);
+        if (item.status === "rejected") logger.twarn(
+            "game_info failed:", item.reason?.message ?? item.reason
+        );
     }
     if (fulfilled.length === 0) throw new Error("无法获取任何语言的游戏信息。");
 
-    const localized = Object.fromEntries(fulfilled.map(({ language, ...value }) => [language, value]));
+    const localized = Object.fromEntries(
+        fulfilled.map(({ language, ...value }) => [language, value])
+    );
     return { ...localized, id, ...extras };
 }
 
@@ -863,6 +868,11 @@ async function stagePrepare(id, localSourceArchive, metadata) {
         assertImageFile(coverPath, "cover.png");
         logger.tlog("cover", "ready");
 
+        const avatarPath = path.join(WEBSITE_DIR, "avatar.jpeg");
+        await downloadFile(metadata.game_info.avatar, avatarPath);
+        assertImageFile(avatarPath, "avatar.jpeg");
+        logger.tlog("avatar", "ready");
+
         const configPath = path.join(WEBSITE_DIR, "data", "system", "Config.tjs");
         if (fs.existsSync(configPath)) {
             let config = fs.readFileSync(configPath, "utf8");
@@ -892,8 +902,6 @@ async function stagePrepare(id, localSourceArchive, metadata) {
 
         const gameData = {
             id,
-            game_id: id,
-            cover: "./cover.png",
             author: metadata.game_info.author ?? "",
             author_id: metadata.game_info.author_id ?? null,
             titles: {},

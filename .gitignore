@@ -13,6 +13,7 @@ game-metadata.json
 /website/*
 !/website/index.html
 !/website/game.html
+!/website/strings.json
 /android/app/src/main/assets/*
 !/android/app/src/main/assets/.gitkeep
 /android/app/src/main/res/values-*/strings.xml
