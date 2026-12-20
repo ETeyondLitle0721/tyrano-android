@@ -196,6 +196,7 @@ const hasSavedLang = VALID_LANGS.has(savedSettings.lang);
 let selectedLang = hasSavedLang ? savedSettings.lang : detectBrowserLanguage();
 const initialFullscreen = typeof savedSettings.fullscreen === "boolean" ? savedSettings.fullscreen : false;
 const shouldSkipLauncher = savedSettings.skipLauncher === true;
+const returnedFromGame = new URLSearchParams(location.search).get("from_back") === "yes";
 
 const fullscreenCheckbox = document.getElementById("fullscreen");
 fullscreenCheckbox.checked = initialFullscreen;
@@ -312,7 +313,7 @@ async function initLauncher() {
         }
     }
 
-    if (shouldSkipLauncher) {
+    if (shouldSkipLauncher && !returnedFromGame) {
         setButtonsDisabled(true);
         await launchGame(selectedLang, initialFullscreen);
     }
