@@ -98,6 +98,7 @@ jobs:
         shell: bash
         env:
           GAME_ID: ${{ steps.update.outputs.game_id }}
+          BASE_TAG: ${{ inputs.base_tag }}
           REQUESTED_APP_ID: ${{ inputs.application_id }}
           APP_VERSION: ${{ inputs.version }}
         run: |
@@ -113,6 +114,22 @@ jobs:
             exit 1
           fi
 
+          if [[ "$BASE_TAG" =~ -(run|update)-([0-9]+)$ ]]; then
+            BASE_VERSION_CODE="${BASH_REMATCH[2]}"
+          else
+            echo "base_tag must end with -run-<number> or -update-<number>." >&2
+            exit 1
+          fi
+          if [[ ! "$BASE_VERSION_CODE" =~ ^[0-9]{1,10}$ ]]; then
+            echo "parsed versionCode base is out of range." >&2
+            exit 1
+          fi
+          VERSION_CODE=$((10#$BASE_VERSION_CODE + GITHUB_RUN_NUMBER))
+          if (( VERSION_CODE <= 0 || VERSION_CODE > 2100000000 )); then
+            echo "computed versionCode is out of Android range: $VERSION_CODE" >&2
+            exit 1
+          fi
+
           APP_ID="$REQUESTED_APP_ID"
           if [[ -z "$APP_ID" ]]; then
             APP_ID="com.eteyondlitle.tyrano.novelgame${GAME_ID}"
@@ -123,6 +140,7 @@ jobs:
           fi
 
           echo "application_id=$APP_ID" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
           echo "release_tag=android-${APP_VERSION}-game-${GAME_ID}-update-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
           echo "apk_name=TyranoAndroid-${GAME_ID}-${APP_VERSION}-update-${GITHUB_RUN_NUMBER}.apk" >> "$GITHUB_OUTPUT"
 
@@ -158,7 +176,7 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
           APP_ID: ${{ steps.meta.outputs.application_id }}
           APP_VERSION: ${{ inputs.version }}
-          VERSION_CODE: ${{ github.run_number }}
+          VERSION_CODE: ${{ steps.meta.outputs.version_code }}
         run: |
           gradle -p android --no-daemon :app:assembleRelease
           mkdir -p dist
