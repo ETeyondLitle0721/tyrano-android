@@ -200,6 +200,7 @@ const queryParams = new URLSearchParams(location.search);
 const returnToGame = queryParams.get("return_to_game") === "yes";
 const shouldSkipLauncher = savedSettings.skipLauncher === true || returnToGame;
 const returnedFromGame = !returnToGame && queryParams.get("from_back") === "yes";
+let shouldOfferDisableAutoLaunch = returnedFromGame && savedSettings.skipLauncher === true;
 
 const fullscreenCheckbox = document.getElementById("fullscreen");
 fullscreenCheckbox.checked = initialFullscreen;
@@ -247,7 +248,7 @@ function applyUiLanguage(lang) {
         COMPACT_LABELS[lang] || COMPACT_LABELS["zh-hans"] || "";
     document.getElementById("fullscreen-hint").textContent = ui.fullscreenHint;
     startButton.textContent = ui.startButton;
-    alwaysButton.textContent = ui.alwaysButton;
+    alwaysButton.textContent = shouldOfferDisableAutoLaunch ? ui.neverButton : ui.alwaysButton;
     manageButton.textContent = ui.manageSaves;
 }
 
@@ -296,6 +297,13 @@ startButton.addEventListener("click", async () => {
 alwaysButton.addEventListener("click", async () => {
     const ui = getUiText(selectedLang);
     if (!ui) return;
+    if (shouldOfferDisableAutoLaunch) {
+        if (!window.confirm(ui.confirmCancelSkip)) return;
+        saveSettings({ skipLauncher: false });
+        shouldOfferDisableAutoLaunch = false;
+        applyUiLanguage(selectedLang);
+        return;
+    }
     const confirmed = window.confirm(ui.confirmSkip);
     if (!confirmed) return;
     setButtonsDisabled(true);

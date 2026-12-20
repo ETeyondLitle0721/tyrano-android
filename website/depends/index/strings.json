@@ -155,6 +155,30 @@
 		"es": "Hacer siempre así",
 		"pt-br": "Sempre fazer assim"
 	},
+	"neverButton": {
+		"zh-hans": "以后别这样",
+		"zh-hant": "以後別這樣",
+		"en": "Never Do This",
+		"ja": "自動開始を解除",
+		"ko": "자동 시작 해제",
+		"ru": "Больше не делать так",
+		"de": "Nicht mehr so fortfahren",
+		"fr": "Ne plus faire ainsi",
+		"es": "No volver a hacer así",
+		"pt-br": "Não fazer mais assim"
+	},
+	"confirmCancelSkip": {
+		"zh-hans": "确定取消自动进入游戏吗？之后将重新显示此界面。",
+		"zh-hant": "確定取消自動進入遊戲嗎？之後將重新顯示此介面。",
+		"en": "Cancel automatic game launch? This screen will be shown again from now on.",
+		"ja": "ゲームの自動開始を解除しますか？今後はこの画面が表示されます。",
+		"ko": "게임 자동 시작을 취소할까요? 이제부터 이 화면이 표시됩니다.",
+		"ru": "Отменить автоматический запуск игры? Теперь будет показываться этот экран.",
+		"de": "Automatischen Spielstart deaktivieren? Dieser Bildschirm wird künftig wieder angezeigt.",
+		"fr": "Annuler le lancement automatique du jeu ? Cet écran sera affiché à nouveau.",
+		"es": "¿Cancelar el inicio automático del juego? Esta pantalla volverá a mostrarse.",
+		"pt-br": "Cancelar a inicialização automática do jogo? Esta tela será exibida novamente."
+	},
 	"confirmSkip": {
 		"zh-hans": "您将不会再看到此界面，直接按照目前的设定进入游戏界面。确认要这样做吗？",
 		"zh-hant": "您將不會再看到此介面，直接按照目前的設定進入遊戲畫面。確定要這樣做嗎？",
