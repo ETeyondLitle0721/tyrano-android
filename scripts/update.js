@@ -20,31 +20,37 @@ function fail(message) {
 }
 
 function readGameObject(html) {
-    const marker = html.indexOf("const GAME =");
-    if (marker < 0) return null;
+    const declaration = /(?:const|let|var)\s+GAME\s*=/g;
+    let match;
 
-    const start = html.indexOf("{", marker);
-    if (start < 0) return null;
+    while ((match = declaration.exec(html)) !== null) {
+        const start = html.indexOf("{", match.index + match[0].length);
+        if (start < 0) continue;
 
-    let depth = 0;
-    let inString = false;
-    let escaped = false;
+        let depth = 0;
+        let inString = false;
+        let escaped = false;
 
-    for (let index = start; index < html.length; index++) {
-        const character = html[index];
+        for (let index = start; index < html.length; index++) {
+            const character = html[index];
 
-        if (inString) {
-            if (escaped) escaped = false;
-            else if (character === "\\") escaped = true;
-            else if (character === '"') inString = false;
-            continue;
-        }
+            if (inString) {
+                if (escaped) escaped = false;
+                else if (character === "\\") escaped = true;
+                else if (character === '"') inString = false;
+                continue;
+            }
 
-        if (character === '"') inString = true;
-        else if (character === "{") depth++;
-        else if (character === "}") {
-            depth--;
-            if (depth === 0) return html.slice(start, index + 1);
+            if (character === '"') inString = true;
+            else if (character === "{") depth++;
+            else if (character === "}") {
+                depth--;
+                if (depth === 0) {
+                    const serialized = html.slice(start, index + 1);
+                    if (serialized !== "{}") return serialized;
+                    break;
+                }
+            }
         }
     }
 
@@ -248,18 +254,23 @@ async function main() {
         logger.tlog("update", "extract", "assets/**");
         await extractApkAssets(apkPath, extractedAssetsDir);
 
-        const oldGamePath = path.join(extractedAssetsDir, "info.json");
+        const oldGameCandidates = [
+            path.join(extractedAssetsDir, "res", "info.json"),
+            path.join(extractedAssetsDir, "info.json")
+        ];
+        const oldGamePath = oldGameCandidates.find((candidate) => fs.existsSync(candidate));
         let game;
-        if (fs.existsSync(oldGamePath)) {
+        if (oldGamePath) {
+            const oldGameRelative = path.relative(extractedAssetsDir, oldGamePath).split(path.sep).join("/");
             try {
                 game = JSON.parse(fs.readFileSync(oldGamePath, "utf8"));
             } catch {
-                fail("旧 assets/info.json 不是有效 JSON。");
+                fail(`旧 assets/${oldGameRelative} 不是有效 JSON。`);
             }
         } else {
             const oldIndexPath = path.join(extractedAssetsDir, "index.html");
             if (!fs.existsSync(oldIndexPath)) {
-                fail("旧 APK 的 assets 中既没有 info.json 也没有 index.html。");
+                fail("旧 APK 的 assets 中未找到 res/info.json、info.json 或 index.html。");
             }
             const serializedGame = readGameObject(fs.readFileSync(oldIndexPath, "utf8"));
             if (!serializedGame) fail("旧 assets/index.html 中未找到 GAME 对象。");
