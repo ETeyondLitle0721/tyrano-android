@@ -139,14 +139,14 @@ Release APK 输出位置为 `android/app/build/outputs/apk/release/app-release.a
 .
 ├── .github/workflows/
 │   ├── build.yml                   # 首次准备游戏资源并构建 APK
-│   └── update.yml                  # 从已有 Release 提取资源并重建 APK
+│   └── rebuild.yml                  # 从已有 Release 提取资源并重建 APK
 ├── android/
 │   ├── app/src/main/java/           # Kotlin WebView 宿主
 │   ├── app/src/main/assets/         # 构建时生成的网页资源
 │   └── app/build.gradle.kts         # Android 应用构建与签名配置
 ├── scripts/
 │   ├── build.js                     # 元数据、资源包下载、ASAR 提取和文本生成
-│   ├── update.js                    # 从已有 Release APK 恢复网页资源
+│   ├── rebuild.js                    # 从已有 Release APK 恢复网页资源
 │   ├── package.js                   # 网页资源、图标和本地化应用名称打包
 │   ├── clean.js                     # 清理生成文件
 │   ├── depends/                     # 解析器、日志和应用字符串

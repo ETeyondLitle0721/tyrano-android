@@ -1,4 +1,4 @@
-name: Update Android APK
+name: Rebuild Android APK
 
 on:
   workflow_dispatch:
@@ -88,9 +88,9 @@ jobs:
         run: |
           set -euo pipefail
           if [[ -n "$TEXTS_ASSET" ]]; then
-            node scripts/update.js "$BASE_TAG" "$TEXTS_ASSET"
+            node scripts/rebuild.js "$BASE_TAG" "$TEXTS_ASSET"
           else
-            node scripts/update.js "$BASE_TAG"
+            node scripts/rebuild.js "$BASE_TAG"
           fi
 
       - name: Validate inputs and resolve Android application ID

@@ -221,7 +221,7 @@ function writeGitHubOutput(gameId) {
 
 async function main() {
     if (!baseTag) {
-        fail("用法: node scripts/update.js <base_tag> [texts_asset_name]");
+        fail("用法: node scripts/rebuild.js <base_tag> [texts_asset_name]");
     }
 
     const currentIndexPath = path.join(WEBSITE_DIR, "index.html");
