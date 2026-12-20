@@ -49,7 +49,7 @@ const VALID_LANGS = new Set(LANGUAGES.map(([code]) => code));
 let GAME = {};
 
 async function loadGameData() {
-    const response = await fetch("./info.json");
+    const response = await fetch("./res/info.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
     const data = await response.json();
     if (!data || typeof data !== "object" || Array.isArray(data)) {
@@ -214,7 +214,7 @@ compactIntroCheckbox.addEventListener("change", () => {
 const gameIntro = document.getElementById("game-intro");
 
 const cover = document.getElementById("game-cover");
-cover.src = "./cover.png";
+cover.src = "./res/cover.png";
 cover.hidden = false;
 cover.addEventListener("error", () => {
     cover.hidden = true;
@@ -222,6 +222,7 @@ cover.addEventListener("error", () => {
 
 const startButton = document.getElementById("start");
 const alwaysButton = document.getElementById("always-this-way");
+const manageButton = document.getElementById("manage-saves");
 
 function applyUiLanguage(lang) {
     const ui = getUiText(lang);
@@ -242,6 +243,7 @@ function applyUiLanguage(lang) {
     document.getElementById("fullscreen-hint").textContent = ui.fullscreenHint;
     startButton.textContent = ui.startButton;
     alwaysButton.textContent = ui.alwaysButton;
+    manageButton.textContent = ui.manageSaves;
 }
 
 function selectLanguage(lang, persist = true) {
@@ -272,6 +274,7 @@ LANGUAGES.forEach(([code, label]) => {
 function setButtonsDisabled(disabled) {
     startButton.disabled = disabled;
     alwaysButton.disabled = disabled;
+    manageButton.disabled = disabled;
 }
 
 startButton.addEventListener("click", async () => {
@@ -298,6 +301,11 @@ alwaysButton.addEventListener("click", async () => {
         saveSettings({ fullscreen: isFullscreen, skipLauncher: true });
     }
     await launchGame(selectedLang, isFullscreen);
+});
+
+manageButton.addEventListener("click", () => {
+    setButtonsDisabled(true);
+    location.href = "./manager.html";
 });
 
 async function initLauncher() {

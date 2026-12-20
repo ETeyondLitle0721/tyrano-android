@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title id="page-title">存档管理 · NovelGame</title>
+    <link rel="stylesheet" href="./depends/manager/style.css">
+</head>
+
+<body>
+    <main class="manager">
+        <header class="manager-header">
+            <h1 id="manager-title">存档集合管理器</h1>
+            <a class="back-link" id="back-to-launcher" href="./index.html?from_back=yes">返回启动器</a>
+        </header>
+
+        <p class="notice" id="notice-text"></p>
+
+        <section class="section">
+            <h2 class="section-title" id="label-create">新建备份</h2>
+            <label class="field">
+                <span id="label-note">备注（必填）</span>
+                <textarea id="note-input" rows="2" maxlength="200"></textarea>
+            </label>
+            <div class="create-actions">
+                <button type="button" class="button primary" id="create-button">创建备份</button>
+                <label class="button secondary import-label" for="import-input">
+                    <input type="file" id="import-input" accept="application/json,.json" hidden>
+                    <span id="import-button-text">导入备份文件</span>
+                </label>
+                <button type="button" class="button danger" id="clear-button">清空存档</button>
+            </div>
+        </section>
+
+        <section class="section">
+            <div class="list-header">
+                <h2 class="section-title" id="label-backups">已有备份</h2>
+                <span class="summary" id="summary"></span>
+            </div>
+            <div class="backup-list" id="backup-list"></div>
+        </section>
+
+        <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    </main>
+
+    <script src="./depends/manager/script.js"></script>
+</body>
+
+</html>

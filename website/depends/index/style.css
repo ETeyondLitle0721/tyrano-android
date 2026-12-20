@@ -185,12 +185,14 @@ header p {
 
 .actions {
     display: flex;
+    flex-wrap: wrap;
     gap: 10px;
     margin-top: 22px;
 }
 
 .start,
-.always-this-way {
+.always-this-way,
+.manage-saves {
     padding: 11px 16px;
     border-radius: 10px;
     font: inherit;
@@ -219,12 +221,26 @@ header p {
     background: var(--accent-soft);
 }
 
+.manage-saves {
+    flex-basis: 100%;
+    border: 1px solid var(--panel-border);
+    color: var(--accent);
+    background: transparent;
+    white-space: nowrap;
+}
+
+.manage-saves:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
 .start:hover {
     filter: brightness(1.08);
 }
 
 .start:disabled,
-.always-this-way:disabled {
+.always-this-way:disabled,
+.manage-saves:disabled {
     opacity: .5;
     cursor: default;
     filter: none;

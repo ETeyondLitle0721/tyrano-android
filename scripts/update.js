@@ -8,8 +8,9 @@ import logger from "./depends/logger.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEBSITE_DIR = path.join(ROOT, "website");
-const GAME_JSON_PATH = path.join(WEBSITE_DIR, "info.json");
-const PROTECTED_WEBSITE_FILES = new Set(["index.html", "game.html", "depends"]);
+const RES_DIR = path.join(WEBSITE_DIR, "res");
+const GAME_JSON_PATH = path.join(RES_DIR, "info.json");
+const PROTECTED_WEBSITE_FILES = new Set(["index.html", "game.html", "manager.html", "depends"]);
 const TEXT_XML_NS = "urn:tyrano-android:translations:1";
 
 const [baseTag, textsAssetName] = process.argv.slice(2).filter((arg) => arg !== "--");
@@ -129,11 +130,25 @@ function copyExtractedAssets(extractedAssetsDir) {
         force: true,
         filter(source) {
             const relative = path.relative(extractedAssetsDir, source).split(path.sep).join("/");
-            if (relative === "index.html" || relative === "game.html") return false;
+            if (relative === "index.html" || relative === "game.html" || relative === "manager.html") return false;
             if (relative === "depends" || relative.startsWith("depends/")) return false;
             return !source.split(path.sep).includes(".DS_Store");
         }
     });
+}
+
+function moveRootResourcesToRes() {
+    fs.mkdirSync(RES_DIR, { recursive: true });
+    for (const entry of fs.readdirSync(WEBSITE_DIR, { withFileTypes: true })) {
+        if (!entry.isFile()) continue;
+        const name = entry.name;
+        const isResFile = name === "info.json"
+            || name === "texts.xml"
+            || name === "avatar.jpeg"
+            || name.toLowerCase().endsWith(".png");
+        if (!isResFile) continue;
+        fs.renameSync(path.join(WEBSITE_DIR, name), path.join(RES_DIR, name));
+    }
 }
 
 async function getReleaseByTag(tag) {
@@ -205,8 +220,9 @@ async function main() {
 
     const currentIndexPath = path.join(WEBSITE_DIR, "index.html");
     const currentGamePath = path.join(WEBSITE_DIR, "game.html");
-    if (!fs.existsSync(currentIndexPath) || !fs.existsSync(currentGamePath)) {
-        fail("当前仓库缺少 website/index.html 或 website/game.html 模板。");
+    const currentManagerPath = path.join(WEBSITE_DIR, "manager.html");
+    if (!fs.existsSync(currentIndexPath) || !fs.existsSync(currentGamePath) || !fs.existsSync(currentManagerPath)) {
+        fail("当前仓库缺少 website/index.html、website/game.html 或 website/manager.html 模板。");
     }
 
     logger.tlog("update", "base tag", baseTag);
@@ -261,15 +277,16 @@ async function main() {
 
         cleanWebsiteOutput();
         copyExtractedAssets(extractedAssetsDir);
+        moveRootResourcesToRes();
 
         if (textsAsset) {
             const uploadedTextsPath = path.join(tempDirectory, "uploaded-texts.xml");
             logger.tlog("update", "download", textsAsset.name);
             await downloadAsset(textsAsset, uploadedTextsPath);
-            fs.copyFileSync(uploadedTextsPath, path.join(WEBSITE_DIR, "texts.xml"));
+            fs.copyFileSync(uploadedTextsPath, path.join(RES_DIR, "texts.xml"));
         }
 
-        validateTextsXml(path.join(WEBSITE_DIR, "texts.xml"), gameId);
+        validateTextsXml(path.join(RES_DIR, "texts.xml"), gameId);
 
         fs.writeFileSync(GAME_JSON_PATH, `${JSON.stringify(game, null, 2)}\n`, "utf8");
 

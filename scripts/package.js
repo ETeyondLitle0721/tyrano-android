@@ -4,7 +4,8 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEBSITE_DIR = path.join(ROOT, "website");
-const GAME_JSON_PATH = path.join(WEBSITE_DIR, "info.json");
+const RES_DIR = path.join(WEBSITE_DIR, "res");
+const GAME_JSON_PATH = path.join(RES_DIR, "info.json");
 const ANDROID_ASSETS_DIR = path.join(ROOT, "android", "app", "src", "main", "assets");
 const ANDROID_RES_DIR = path.join(ROOT, "android", "app", "src", "main", "res");
 const STRINGS_PATH = path.join(ROOT, "./scripts/depends/strings.json");
@@ -33,6 +34,9 @@ const WEBSITE_DEPENDS_FILES = [
     path.join("depends", "index", "script.js"),
     path.join("depends", "index", "style.css"),
     path.join("depends", "index", "strings.json"),
+    path.join("depends", "manager", "script.js"),
+    path.join("depends", "manager", "style.css"),
+    path.join("depends", "manager", "strings.json"),
     path.join("depends", "game", "translate.js")
 ];
 
@@ -52,20 +56,20 @@ if (!appStringsByKey || typeof appStringsByKey !== "object" || Array.isArray(app
 }
 
 function installLauncherIcon() {
-    const source = path.join(WEBSITE_DIR, "icon.png");
+    const source = path.join(RES_DIR, "icon.png");
     if (!fs.existsSync(source)) {
-        fail("website/icon.png 不存在。请先运行 node scripts/build.js prepare <game_id>。");
+        fail("website/res/icon.png 不存在。请先运行 node scripts/build.js prepare <game_id>。");
     }
 
     const png = fs.readFileSync(source);
     if (png.length < 24 || png.subarray(0, 8).toString("hex") !== "89504e470d0a1a0a") {
-        fail("website/icon.png 不是有效的 PNG 文件。");
+        fail("website/res/icon.png 不是有效的 PNG 文件。");
     }
 
     const width = png.readUInt32BE(16);
     const height = png.readUInt32BE(20);
     if (width !== height) {
-        fail(`website/icon.png 必须是正方形，当前尺寸为 ${width}x${height}。`);
+        fail(`website/res/icon.png 必须是正方形，当前尺寸为 ${width}x${height}。`);
     }
 
     for (const directory of ANDROID_LAUNCHER_ICON_DIRS) {
@@ -85,8 +89,9 @@ function installLauncherIcon() {
 }
 
 if (!fs.existsSync(path.join(WEBSITE_DIR, "index.html")) ||
-    !fs.existsSync(path.join(WEBSITE_DIR, "game.html"))) {
-    fail("website/index.html 或 website/game.html 不存在。请先运行 Node.js prepare 阶段。");
+    !fs.existsSync(path.join(WEBSITE_DIR, "game.html")) ||
+    !fs.existsSync(path.join(WEBSITE_DIR, "manager.html"))) {
+    fail("website/index.html、website/game.html 或 website/manager.html 不存在。请先运行 Node.js prepare 阶段。");
 }
 for (const relative of WEBSITE_DEPENDS_FILES) {
     if (!fs.existsSync(path.join(WEBSITE_DIR, relative))) {
@@ -94,19 +99,19 @@ for (const relative of WEBSITE_DEPENDS_FILES) {
     }
 }
 
-if (!fs.existsSync(path.join(WEBSITE_DIR, "texts.xml"))) {
-    fail("website/texts.xml 不存在。请先运行 node scripts/build.js texts <game_id>。");
+if (!fs.existsSync(path.join(RES_DIR, "texts.xml"))) {
+    fail("website/res/texts.xml 不存在。请先运行 node scripts/build.js texts <game_id>。");
 }
 
 if (!fs.existsSync(GAME_JSON_PATH)) {
-    fail("website/info.json 不存在。请先运行 node scripts/build.js prepare <game_id>。");
+    fail("website/res/info.json 不存在。请先运行 node scripts/build.js prepare <game_id>。");
 }
 
 let game;
 try {
     game = JSON.parse(fs.readFileSync(GAME_JSON_PATH, "utf8"));
 } catch {
-    fail("website/info.json 不是有效 JSON，请重新运行 prepare 阶段。");
+    fail("website/res/info.json 不是有效 JSON，请重新运行 prepare 阶段。");
 }
 if (!Number.isSafeInteger(Number(game.id)) || Number(game.id) <= 0) {
     fail("info.json 中的 id 无效。请确认 prepare 阶段已成功生成游戏元数据。");

@@ -325,6 +325,18 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun isManagerPage(url: String?): Boolean {
+        if (url.isNullOrBlank()) return false
+        return try {
+            val uri = Uri.parse(url)
+            val path = uri.path.orEmpty()
+            uri.host == ASSET_DOMAIN &&
+                (path == "/assets/manager.html" || path.endsWith("/manager.html"))
+        } catch (_: Exception) {
+            url.contains("manager.html", ignoreCase = true)
+        }
+    }
+
     private fun jsDialogTitle(url: String?): String =
         if (isGamePage(url ?: currentWebViewUrl())) {
             getString(R.string.dialog_source_game)
@@ -335,7 +347,7 @@ class MainActivity : Activity() {
     private fun applyPageOrientation(url: String?) {
         requestedOrientation = when {
             isGamePage(url) -> ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-            isLauncherPage(url) -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+            isLauncherPage(url) || isManagerPage(url) -> ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
             else -> ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
         }
     }
@@ -352,6 +364,18 @@ class MainActivity : Activity() {
         exitDialog = AlertDialog.Builder(this)
             .setTitle(getString(R.string.exit_confirm_title))
             .setMessage(getString(R.string.exit_confirm_message))
+            .setPositiveButton(getString(R.string.return_to_launcher)) { _, _ -> returnToLauncher() }
+            .setNegativeButton(getString(R.string.exit_app)) { _, _ -> finish() }
+            .setOnCancelListener { lastBackPressTime = 0L }
+            .create()
+        exitDialog?.show()
+    }
+
+    private fun showManagerExitConfirmationDialog() {
+        exitDialog?.dismiss()
+        exitDialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.exit_confirm_title))
+            .setMessage(getString(R.string.manager_exit_confirm_message))
             .setPositiveButton(getString(R.string.return_to_launcher)) { _, _ -> returnToLauncher() }
             .setNegativeButton(getString(R.string.exit_app)) { _, _ -> finish() }
             .setOnCancelListener { lastBackPressTime = 0L }
@@ -772,14 +796,14 @@ class MainActivity : Activity() {
         }
 
         val currentUrl = currentWebViewUrl()
-        if (isGamePage(currentUrl) || isLauncherPage(currentUrl)) {
+        if (isGamePage(currentUrl) || isLauncherPage(currentUrl) || isManagerPage(currentUrl)) {
             val now = SystemClock.elapsedRealtime()
             if (now - lastBackPressTime <= BACK_PRESS_CONFIRM_WINDOW_MS) {
                 lastBackPressTime = 0L
-                if (isGamePage(currentUrl)) {
-                    showExitConfirmationDialog()
-                } else {
-                    showLauncherExitConfirmationDialog()
+                when {
+                    isGamePage(currentUrl) -> showExitConfirmationDialog()
+                    isManagerPage(currentUrl) -> showManagerExitConfirmationDialog()
+                    else -> showLauncherExitConfirmationDialog()
                 }
             } else {
                 lastBackPressTime = now

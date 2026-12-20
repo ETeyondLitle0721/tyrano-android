@@ -34,7 +34,7 @@ window.initTranslate = function () {
     const target_lang = (params.get('lang') || "JA").toUpperCase();
     const target_lang_code = target_lang.toLowerCase();
 
-    const TEXT_XML_PATH = "./texts.xml";
+    const TEXT_XML_PATH = "./res/texts.xml";
     const TEXT_XML_NS = "urn:tyrano-android:translations:1";
     const novecole_map_lang = { "scenes": {}, "charas": {}, "tags": {}, "images": {} };
 

@@ -167,6 +167,18 @@
 		"es": "No volverás a ver esta pantalla y entrarás directamente al juego con la configuración actual. ¿Confirmar?",
 		"pt-br": "Você não verá esta tela novamente e entrará direto no jogo com as configurações atuais. Tem certeza?"
 	},
+	"manageSaves": {
+		"zh-hans": "存档管理",
+		"zh-hant": "存檔管理",
+		"en": "Save Manager",
+		"ja": "セーブ管理",
+		"ko": "세이브 관리",
+		"ru": "Управление сохранениями",
+		"de": "Spielstände verwalten",
+		"fr": "Gérer les sauvegardes",
+		"es": "Gestionar partidas",
+		"pt-br": "Gerenciar salvamentos"
+	},
 	"compactIntroLabel": {
 		"zh-hans": "紧凑显示（合并连续换行）",
 		"zh-hant": "緊湊顯示（合併連續換行）",

@@ -178,5 +178,17 @@
 		"fr": "Voulez-vous vraiment quitter l'application ?",
 		"es": "¿Está seguro de que desea salir de la aplicación?",
 		"pt-br": "Tem certeza de que deseja sair do aplicativo?"
+	},
+	"manager_exit_confirm_message": {
+		"zh-hans": "当前位于存档管理页面，请选择您的操作。",
+		"zh-hant": "目前位於存檔管理頁面，請選擇您的操作。",
+		"en": "You are currently on the save manager page. Please select your action.",
+		"ja": "現在、セーブ管理ページにいます。行いたい操作を選択してください。",
+		"ko": "현재 세이브 관리 페이지에 있습니다. 수행하고자 하는 작업을 선택해 주세요.",
+		"ru": "Вы находитесь на странице управления сохранениями. Выберите, что вы хотите сделать.",
+		"de": "Du befindest dich aktuell auf der Seite zur Spielstandverwaltung. Bitte wähle die Aktion aus, die du ausführen möchtest.",
+		"fr": "Vous êtes actuellement sur la page de gestion des sauvegardes. Veuillez sélectionner l'action que vous souhaitez effectuer.",
+		"es": "Te encuentras actualmente en la página de gestión de partidas. Por favor, selecciona la acción que deseas realizar.",
+		"pt-br": "Você está, no momento, na página de gerenciamento de salvamentos. Selecione a ação que deseja realizar."
 	}
 }

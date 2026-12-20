@@ -11,10 +11,11 @@ import { KagParser, MAP_TAGS } from "./depends/parser.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEBSITE_DIR = path.join(ROOT, "website");
+const RES_DIR = path.join(WEBSITE_DIR, "res");
 const DATA_DIR = path.join(WEBSITE_DIR, "data");
 const SCENARIO_DIR = path.join(DATA_DIR, "scenario");
-const TEXTS_XML_PATH = path.join(WEBSITE_DIR, "texts.xml");
-const GAME_JSON_PATH = path.join(WEBSITE_DIR, "info.json");
+const TEXTS_XML_PATH = path.join(RES_DIR, "texts.xml");
+const GAME_JSON_PATH = path.join(RES_DIR, "info.json");
 const METADATA_PATH = path.join(ROOT, "game-metadata.json");
 
 const STAGES = new Set(["all", "metadata", "prepare", "texts"]);
@@ -29,7 +30,7 @@ const TRANSLATION_CHECK_URL = "https://novelgame.jp/trans/api_check_trans";
 const TRANSLATION_GET_URL = "https://novelgame.jp/trans/api_get_trans";
 const TRANSLATION_INTERVAL_MS = 500;
 const TEXT_XML_NS = "urn:tyrano-android:translations:1";
-const protectedWebsiteFiles = new Set(["index.html", "game.html", "depends"]);
+const protectedWebsiteFiles = new Set(["index.html", "game.html", "manager.html", "depends"]);
 
 // 运行时按列表替换 website 中已存在的游戏文件；源文件在脚本运行时读取。
 const FILE_REPLACEMENTS = [
@@ -778,8 +779,9 @@ async function stagePrepare(id, localSourceArchive, metadata) {
 
     const templateIndexPath = path.join(WEBSITE_DIR, "index.html");
     const templateGamePath = path.join(WEBSITE_DIR, "game.html");
-    if (!fs.existsSync(templateIndexPath) || !fs.existsSync(templateGamePath)) {
-        throw new Error("website/index.html 或 website/game.html 模板缺失。");
+    const templateManagerPath = path.join(WEBSITE_DIR, "manager.html");
+    if (!fs.existsSync(templateIndexPath) || !fs.existsSync(templateGamePath) || !fs.existsSync(templateManagerPath)) {
+        throw new Error("website/index.html、website/game.html 或 website/manager.html 模板缺失。");
     }
 
     cleanWebsiteOutput();
@@ -814,8 +816,14 @@ async function stagePrepare(id, localSourceArchive, metadata) {
         // The downloaded archive is only an input container. Keep the browser game files,
         // not the desktop application's entry points or package metadata.
         const excludedRootFiles = new Set([
-            "index.html", "game.html", "main.js", "package.json", "preload.js"
+            "index.html", "game.html", "manager.html", "main.js", "package.json", "preload.js"
         ]);
+        const isRootResFile = (relative) => !relative.includes("/") && (
+            relative === "info.json"
+            || relative === "texts.xml"
+            || relative === "avatar.jpeg"
+            || relative.toLowerCase().endsWith(".png")
+        );
         let extractedCount = 0;
         let skippedCount = 0;
         const invalidSegmentPattern = /[\u0000-\u001F\u007F<>:|?*"]/;
@@ -825,6 +833,7 @@ async function stagePrepare(id, localSourceArchive, metadata) {
             const isReservedDependsPath = relative === "depends" || relative.startsWith("depends/");
             if (!relative
                 || excludedRootFiles.has(relative)
+                || isRootResFile(relative)
                 || isReservedDependsPath
                 || relative.startsWith("node_modules/")
                 || isRootDesktopIcon) continue;
@@ -853,17 +862,17 @@ async function stagePrepare(id, localSourceArchive, metadata) {
         }
         logger.tlog("asar", `${extractedCount} 个文件已提取到 website/，跳过 ${skippedCount} 个`);
 
-        const iconPath = path.join(WEBSITE_DIR, "icon.png");
+        const iconPath = path.join(RES_DIR, "icon.png");
         await downloadFile(metadata.download_info.icon, iconPath);
         assertPngFile(iconPath, "icon.png");
         logger.tlog("icon", "ready");
 
-        const coverPath = path.join(WEBSITE_DIR, "cover.png");
+        const coverPath = path.join(RES_DIR, "cover.png");
         await downloadFile(metadata.game_info.cover, coverPath);
         assertImageFile(coverPath, "cover.png");
         logger.tlog("cover", "ready");
 
-        const avatarPath = path.join(WEBSITE_DIR, "avatar.jpeg");
+        const avatarPath = path.join(RES_DIR, "avatar.jpeg");
         await downloadFile(metadata.game_info.avatar, avatarPath);
         assertImageFile(avatarPath, "avatar.jpeg");
         logger.tlog("avatar", "ready");
