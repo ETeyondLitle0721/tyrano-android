@@ -1,20 +1,24 @@
-# Tyrano Android
+# Tyrano Android（Android 宿主）
 
-Android 端只负责提供一个浏览器运行壳，不移植或重写 TyranoScript 引擎。
+Android 端只负责提供浏览器运行壳，不移植或重写 TyranoScript 引擎。游戏引擎和游戏逻辑仍以 HTML、JavaScript、CSS 运行。
+
+从仓库根目录执行资源准备命令；Android 项目目录为 `android/`。仓库级构建流程见 [根目录 README](../README.md)。
 
 ## 页面和资源加载
 
-应用通过 AndroidX `WebViewAssetLoader` 从 APK assets 加载：
+应用通过 AndroidX `WebViewAssetLoader` 从 APK assets 加载本地网页：
 
 ```text
 https://appassets.androidplatform.net/assets/index.html
 ```
 
-`website/` 中的 `index.html`、`game.html` 和提取出的 Tyrano 游戏文件会复制到 `android/app/src/main/assets/`。WebView 开启 JavaScript、DOM Storage 和媒体自动播放支持；本地文件访问保持关闭。
+`website/` 中的 `index.html`、`game.html`、`manager.html`、网页端依赖文件和提取出的 Tyrano 游戏文件会复制到 `android/app/src/main/assets/`。`pnpm run android:assets` 还会根据 `website/res/icon.png` 生成 Android 桌面图标，并根据游戏资料生成多语言应用名称。
+
+WebView 启用 JavaScript、DOM Storage、Database Storage 和无手势媒体自动播放；关闭文件访问、Content Provider 访问、自动打开窗口、缩放和混合内容。应用只允许本地 HTTPS 虚拟域名作为内置网页来源。
 
 ## 准备游戏资源
 
-在仓库根目录执行（以 NovelGame ID `14813` 为例）：
+资源准备在仓库根目录完成，需要 Node.js 22.x 和 pnpm 10。以 NovelGame ID `14813` 为例：
 
 ```bash
 pnpm install --frozen-lockfile
@@ -22,13 +26,31 @@ pnpm run prepare:game 14813
 pnpm run android:assets
 ```
 
-`prepare:game` 阶段会获取游戏资料、下载上游资源包、提取 `app.asar` 中的网页游戏文件，并向启动页注入游戏元数据。随后 `android:assets` 将 `website/` 复制到 APK assets。
+`prepare:game` 会获取游戏资料和上游资源包下载地址，下载资源 ZIP，提取 `app.asar` 中的网页游戏文件，准备 `website/` 并生成 `website/res/texts.xml`。随后 `android:assets` 将 `website/` 复制到 APK assets，并生成 Android 图标和本地化应用名称。
 
-NovelGame 目前通过 `/games/download/win/<id>` 提供包含 `app.asar` 的 ZIP。脚本只将其作为输入容器提取网页游戏资源；`@electron/asar` 只是 ASAR 格式解析库，不需要安装或运行 Electron。
+也可分阶段执行：
+
+```bash
+pnpm run metadata 14813
+pnpm run extract:game 14813
+pnpm run build:texts 14813
+pnpm run android:assets
+```
+
+如果有本地资源包 ZIP，可将路径传给完整流程：
+
+```bash
+pnpm run prepare:game 14813 ./downloads/game.zip
+pnpm run android:assets
+```
+
+NovelGame 目前通过 `/games/download/win/<id>` 提供包含 `app.asar` 的 ZIP。脚本只将 ZIP 作为输入容器提取网页游戏资源，不执行其中的桌面程序；`@electron/asar` 只是 ASAR 格式解析库，不需要安装或运行 Electron。
 
 ## 构建 APK
 
-使用 Android Studio 打开 `android/`，安装 JDK 17、Android SDK Platform 36 和 Gradle 8.13。Debug 构建无需签名密钥：
+Android 构建环境需要 **JDK 17**、**Android SDK Platform 36**、**Android Build Tools 36.0.0** 和 **Gradle 8.13**。Android 工程使用 Android Gradle Plugin 8.11.1、Kotlin 2.2.21，最低支持 Android API 24。
+
+在 Android Studio 中打开 `android/`，或在仓库根目录通过 Gradle 命令行构建。Debug 构建无需签名密钥：
 
 ```bash
 gradle -p android :app:assembleDebug
@@ -37,45 +59,69 @@ gradle -p android :app:assembleDebug
 Debug APK：
 
 ```text
-app/build/outputs/apk/debug/app-debug.apk
+android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-### 构建签名 Release APK
+Release APK：
 
-Release 签名从环境变量读取，不把密码或密钥写入 Gradle 文件或 Git：
+```bash
+gradle -p android :app:assembleRelease
+```
+
+Release 构建只有在以下四个签名环境变量都设置时才会使用指定 keystore；否则生成未签名的 Release APK：
 
 ```bash
 export ANDROID_KEYSTORE_PATH="$HOME/keys/tyrano-release.jks"
 export ANDROID_KEYSTORE_PASSWORD="..."
 export ANDROID_KEY_ALIAS="tyrano"
 export ANDROID_KEY_PASSWORD="..."
-export APP_ID="com.eteyondlitle.tyrano.game14813"
+export APP_ID="com.eteyondlitle.tyrano.novelgame14813"
 export APP_VERSION="1.0.0"
 export VERSION_CODE="1"
 
 gradle -p android :app:assembleRelease
 ```
 
-如果只做本地构建，建议使用 Android Studio 的 Run / Build APK 流程；签名 Release 时务必使用长期保存的同一份 keystore。丢失签名私钥可能导致后续版本无法作为原应用更新。
+`APP_ID`、`APP_VERSION` 和 `VERSION_CODE` 分别控制应用 ID、版本名和版本号；未设置时使用 Gradle 配置中的默认值。构建输出为 `android/app/build/outputs/apk/release/app-release.apk`。
+
+同一个 `applicationId` 的所有后续更新版本都必须继续使用同一份签名 keystore。丢失签名私钥或换用另一份密钥，通常会导致已安装应用无法直接安装为更新版本。
 
 ## 容器行为
 
-- 默认沉浸式全屏，隐藏状态栏与导航栏，允许用户滑动临时呼出系统栏。
-- `WebViewAssetLoader` 用 HTTPS 虚拟域名提供本地资源，避免 `file://` 来源问题。
-- JavaScript、DOM Storage、媒体自动播放。
-- 禁止 WebView 任意访问本地文件系统。
-- 仅 `https://appassets.androidplatform.net` 留在应用内；其他主框架页面导航弹出“跳转到外部程序”确认框，允许后交给系统应用打开。子框架、图片、脚本和样式等子资源不触发该确认。
-- 通过 AndroidX `WebViewCompat.addWebMessageListener` 向本地游戏主页面提供 `window.RequestBridge.postMessage(JSON.stringify({...}))`。该桥接只接受精确的本地 HTTPS 来源和主框架消息。
-- POST 桥接消息格式为 `{"url":"https://example.com/submit","method":"POST","data":{"field":"value"}}`。原生层校验目标地址和字段后，使用同一个“跳转到外部程序”确认框；用户允许后，启动只监听 `127.0.0.1` 的一次性 HTTP 中转页，由外部浏览器自动提交隐藏表单。POST 数据只暂存在内存中，不放进中转 URL；一次性 Token 两分钟后失效。
-- POST 中转通过普通 HTML 表单提交，适用于 `application/x-www-form-urlencoded` 字段；它不会复制 WebView Cookie、任意请求头或原始 multipart/JSON 请求体。目标站点如果校验 Origin、Referer 或登录会话，需要单独验证。
-- Android 返回键优先返回 WebView 历史记录；否则退出 Activity。
-- 支持 HTML 全屏自定义视图，并在 WebView 渲染进程退出时重建 WebView。
+- 默认保持屏幕常亮并使用沉浸式全屏，隐藏状态栏和导航栏；用户可通过系统手势临时呼出系统栏。
+- `index.html`、`manager.html` 以竖屏显示，`game.html` 以横屏显示。
+- `WebViewAssetLoader` 通过 `https://appassets.androidplatform.net/assets/` 提供 APK 内资源，避免使用 `file://` 来源。
+- JavaScript、DOM Storage、Database Storage 和媒体自动播放可用；WebView 不允许访问本地文件或 Content Provider。
+- 仅本地 HTTPS 虚拟域名的主框架导航留在应用内。其他主框架页面导航会先显示确认框，获准后交给系统应用打开；iframe、图片、脚本和样式等子资源请求不触发该确认。
+- 支持 HTML 全屏自定义视图。WebView 渲染进程退出时会重建 WebView，并尝试恢复当前页面。
+- 在游戏页、启动页或管理页，返回键需要连续按两次才会显示退出确认；游戏页可选择返回启动页或退出应用。其他页面优先返回 WebView 历史记录。
 
-部分游戏可能依赖 Electron 专属 API、Node 文件系统或外部原生插件，仍需按具体游戏验证。
+## 外部 POST 桥接
+
+AndroidX `WebViewCompat.addWebMessageListener` 仅向本地游戏主页面提供 `window.RequestBridge`。桥接只接受来自 `https://appassets.androidplatform.net` 精确来源的主框架消息，不接受子框架消息。
+
+游戏页面可发送如下消息：
+
+```javascript
+window.RequestBridge.postMessage(JSON.stringify({
+  url: "https://example.com/submit",
+  method: "POST",
+  data: {
+    field: "value",
+    count: 1
+  }
+}));
+```
+
+`method` 可省略（默认 `POST`）；目标必须是外部 HTTP(S) 地址。`data` 必须是对象，字段值支持字符串、数字、布尔值或 `null`。Android 会先校验目标地址和字段，再显示与普通外部页面跳转相同的用户确认框；只有用户允许后才启动外部浏览器。
+
+由于 Android WebView 的普通导航回调不处理 POST，宿主会临时启动一个只绑定 `127.0.0.1` 的本地 HTTP 中转服务。外部浏览器打开一次性中转地址后，中转页自动提交隐藏 HTML 表单。表单数据仅暂存在应用内存中，不放进中转 URL；Token 只能使用一次，并在两分钟后过期。
+
+该方式通过普通 HTML 表单提交，适用于 `application/x-www-form-urlencoded` 字段；它不会复制 WebView Cookie、任意请求头，也不能转发原始 multipart 或 JSON 请求体。目标站点若校验 Origin、Referer 或 WebView 登录会话，需要针对实际站点单独验证。
 
 ## 上传 Android 签名密钥到 GitHub
 
-第一次配置时，在仓库之外的安全目录中生成一份长期使用的 keystore。下面命令会交互式提示输入密码和证书信息：
+首次配置时，在仓库之外的安全目录中生成一份长期使用的 keystore。下面命令会交互式提示输入密码和证书信息：
 
 ```bash
 mkdir -p "$HOME/keys"
@@ -120,7 +166,7 @@ base64 -i tyrano-release.jks | tr -d '\n' > tyrano-release.jks.base64
 1. 进入仓库主页，选择 **Settings**。
 2. 左侧选择 **Secrets and variables → Actions**。
 3. 在 **Secrets** 标签下点击 **New repository secret**。
-4. 依次新增以下四个 Repository secrets：
+4. 依次新增以下四个 Repository Secrets：
 
 | Secret 名称 | Secret 值 |
 |---|---|
@@ -129,8 +175,6 @@ base64 -i tyrano-release.jks | tr -d '\n' > tyrano-release.jks.base64
 | `ANDROID_KEY_ALIAS` | `tyrano` |
 | `ANDROID_KEY_PASSWORD` | 创建 alias 时输入的 key 密码 |
 
-5. 保存后进入 **Actions → Build Android APK → Run workflow**，输入游戏 ID 和版本号即可构建签名 APK。
+5. 保存后进入 **Actions → Build Android APK → Run workflow**，填写游戏 ID 和版本号即可构建签名 APK。需要从已发布 APK 更新时，使用 **Actions → Build Android APK Update → Run workflow**，并填写基础 Release 的 tag 和新版本号。
 
-不要把 `.jks`、`.keystore`、Base64 文本或密码提交到 Git 仓库，也不要把签名密钥发给他人。GitHub Actions 会在临时 Runner 中解码密钥，构建完成后 Runner 会被销毁。
-
-如果使用了相同的 keystore 密码和 key 密码，可以在 GitHub 中将这两个 Secret 设为相同的值。丢失 keystore 后，通常无法再用新密钥更新已安装的同包名应用。
+不要把 `.jks`、`.keystore`、Base64 文本或密码提交到 Git 仓库，也不要把签名密钥发给他人。GitHub Actions 会在临时 Runner 中解码密钥，构建结束后 Runner 会被销毁。如果 keystore 密码和 key 密码相同，可以将两个 Secret 设置为相同值。
