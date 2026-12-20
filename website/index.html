@@ -324,7 +324,18 @@
 
         const STORAGE_KEY = "novelgame_launcher_settings";
         const VALID_LANGS = new Set(LANGUAGES.map(([code]) => code));
-        const GAME = {};
+
+        let GAME = {};
+
+        async function loadGameData() {
+            const response = await fetch("./info.json");
+            if (!response.ok) throw new Error(`HTTP ${response.status}`);
+            const data = await response.json();
+            if (!data || typeof data !== "object" || Array.isArray(data)) {
+                throw new Error("info.json 顶层必须是对象");
+            }
+            GAME = data;
+        }
 
         let autoTransSupported = true;
         let hasShownNoAutoTransAlert = false;
@@ -487,8 +498,6 @@
             cover.hidden = true;
         });
 
-        document.getElementById("game-author").textContent = GAME.author;
-
         const startButton = document.getElementById("start");
         const alwaysButton = document.getElementById("always-this-way");
 
@@ -590,10 +599,11 @@
 
         (async () => {
             try {
-                await loadUiStrings();
+                await Promise.all([loadUiStrings(), loadGameData()]);
             } catch (error) {
-                console.error("无法加载 strings.json：", error);
+                console.error("无法加载 strings.json 或 info.json：", error);
             }
+            document.getElementById("game-author").textContent = GAME.author ?? "";
             selectLanguage(selectedLang, false);
             await initLauncher();
         })();

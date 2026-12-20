@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEBSITE_DIR = path.join(ROOT, "website");
+const GAME_JSON_PATH = path.join(WEBSITE_DIR, "info.json");
 const ANDROID_ASSETS_DIR = path.join(ROOT, "android", "app", "src", "main", "assets");
 const ANDROID_RES_DIR = path.join(ROOT, "android", "app", "src", "main", "res");
 const STRINGS_PATH = path.join(ROOT, "./scripts/depends/strings.json");
@@ -86,48 +87,18 @@ if (!fs.existsSync(path.join(WEBSITE_DIR, "texts.xml"))) {
     fail("website/texts.xml 不存在。请先运行 node scripts/build.js texts <game_id>。");
 }
 
-const indexHtml = fs.readFileSync(path.join(WEBSITE_DIR, "index.html"), "utf8");
-function readGameObject(html) {
-    const marker = html.indexOf("const GAME =");
-    if (marker < 0) return null;
-
-    const start = html.indexOf("{", marker);
-    if (start < 0) return null;
-
-    let depth = 0;
-    let inString = false;
-    let escaped = false;
-    for (let index = start; index < html.length; index++) {
-        const character = html[index];
-        if (inString) {
-            if (escaped) escaped = false;
-            else if (character === "\\") escaped = true;
-            else if (character === '"') inString = false;
-            continue;
-        }
-        if (character === '"') inString = true;
-        else if (character === "{") depth++;
-        else if (character === "}") {
-            depth--;
-            if (depth === 0) return html.slice(start, index + 1);
-        }
-    }
-    return null;
-}
-
-const serializedGame = readGameObject(indexHtml);
-if (!serializedGame) {
-    fail("index.html 中没有找到已注入的 GAME 对象。请先运行 node scripts/build.js prepare <game_id>。");
+if (!fs.existsSync(GAME_JSON_PATH)) {
+    fail("website/info.json 不存在。请先运行 node scripts/build.js prepare <game_id>。");
 }
 
 let game;
 try {
-    game = JSON.parse(serializedGame);
+    game = JSON.parse(fs.readFileSync(GAME_JSON_PATH, "utf8"));
 } catch {
-    fail("index.html 中的 GAME 对象不是有效 JSON，请重新运行 prepare 阶段。");
+    fail("website/info.json 不是有效 JSON，请重新运行 prepare 阶段。");
 }
 if (!Number.isSafeInteger(Number(game.id)) || Number(game.id) <= 0) {
-    fail("GAME.id 无效。请确认 prepare 阶段已成功注入游戏元数据。");
+    fail("info.json 中的 id 无效。请确认 prepare 阶段已成功生成游戏元数据。");
 }
 
 if (!fs.existsSync(path.join(WEBSITE_DIR, "tyrano", "tyrano.js"))) {

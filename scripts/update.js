@@ -8,7 +8,8 @@ import logger from "./depends/logger.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEBSITE_DIR = path.join(ROOT, "website");
-const PROTECTED_WEBSITE_FILES = new Set(["index.html", "game.html"]);
+const GAME_JSON_PATH = path.join(WEBSITE_DIR, "info.json");
+const PROTECTED_WEBSITE_FILES = new Set(["index.html", "game.html", "strings.json"]);
 const TEXT_XML_NS = "urn:tyrano-android:translations:1";
 
 const [baseTag, textsAssetName] = process.argv.slice(2).filter((arg) => arg !== "--");
@@ -47,24 +48,6 @@ function readGameObject(html) {
     }
 
     return null;
-}
-
-function restoreGamePlaceholder(html) {
-    const restored = html.replace(/const GAME = \{[\s\S]*?\n\s*\};/, "const GAME = {};");
-    if (!restored.includes("const GAME = {};")) {
-        fail("当前 index.html 中未找到 const GAME = {}; 注入占位符。");
-    }
-    return restored;
-}
-
-function injectGameData(html, game) {
-    const serialized = JSON.stringify(game, null, 4).replace(/</g, "\\u003c");
-    const injected = serialized
-        .split("\n")
-        .map((line, index) => index === 0 ? line : " ".repeat(8) + line)
-        .join("\n");
-
-    return html.replace("const GAME = {};", () => `const GAME = ${injected};`);
 }
 
 function normalizeZipPath(name) {
@@ -225,9 +208,6 @@ async function main() {
         fail("当前仓库缺少 website/index.html 或 website/game.html 模板。");
     }
 
-    const currentIndexTemplate = fs.readFileSync(currentIndexPath, "utf8");
-    const currentGameTemplate = fs.readFileSync(currentGamePath, "utf8");
-
     logger.tlog("update", "base tag", baseTag);
     const release = await getReleaseByTag(baseTag);
     const apkAsset = release.assets?.find((asset) => asset.name.toLowerCase().endsWith(".apk"));
@@ -251,18 +231,26 @@ async function main() {
         logger.tlog("update", "extract", "assets/**");
         await extractApkAssets(apkPath, extractedAssetsDir);
 
-        const oldIndexPath = path.join(extractedAssetsDir, "index.html");
-        if (!fs.existsSync(oldIndexPath)) fail("旧 APK 的 assets 中没有 index.html。");
-
-        const oldIndexHtml = fs.readFileSync(oldIndexPath, "utf8");
-        const serializedGame = readGameObject(oldIndexHtml);
-        if (!serializedGame) fail("旧 assets/index.html 中未找到 GAME 对象。");
-
+        const oldGamePath = path.join(extractedAssetsDir, "info.json");
         let game;
-        try {
-            game = JSON.parse(serializedGame);
-        } catch {
-            fail("旧 assets/index.html 中的 GAME 对象不是有效 JSON。");
+        if (fs.existsSync(oldGamePath)) {
+            try {
+                game = JSON.parse(fs.readFileSync(oldGamePath, "utf8"));
+            } catch {
+                fail("旧 assets/info.json 不是有效 JSON。");
+            }
+        } else {
+            const oldIndexPath = path.join(extractedAssetsDir, "index.html");
+            if (!fs.existsSync(oldIndexPath)) {
+                fail("旧 APK 的 assets 中既没有 info.json 也没有 index.html。");
+            }
+            const serializedGame = readGameObject(fs.readFileSync(oldIndexPath, "utf8"));
+            if (!serializedGame) fail("旧 assets/index.html 中未找到 GAME 对象。");
+            try {
+                game = JSON.parse(serializedGame);
+            } catch {
+                fail("旧 assets/index.html 中的 GAME 对象不是有效 JSON。");
+            }
         }
 
         const gameId = Number(game.id);
@@ -282,9 +270,7 @@ async function main() {
 
         validateTextsXml(path.join(WEBSITE_DIR, "texts.xml"), gameId);
 
-        const indexHtml = injectGameData(restoreGamePlaceholder(currentIndexTemplate), game);
-        fs.writeFileSync(currentIndexPath, indexHtml, "utf8");
-        fs.writeFileSync(currentGamePath, currentGameTemplate, "utf8");
+        fs.writeFileSync(GAME_JSON_PATH, `${JSON.stringify(game, null, 2)}\n`, "utf8");
 
         writeGitHubOutput(gameId);
 

@@ -14,6 +14,7 @@ const WEBSITE_DIR = path.join(ROOT, "website");
 const DATA_DIR = path.join(WEBSITE_DIR, "data");
 const SCENARIO_DIR = path.join(DATA_DIR, "scenario");
 const TEXTS_XML_PATH = path.join(WEBSITE_DIR, "texts.xml");
+const GAME_JSON_PATH = path.join(WEBSITE_DIR, "info.json");
 const METADATA_PATH = path.join(ROOT, "game-metadata.json");
 
 const STAGES = new Set(["all", "metadata", "prepare", "texts"]);
@@ -28,7 +29,7 @@ const TRANSLATION_CHECK_URL = "https://novelgame.jp/trans/api_check_trans";
 const TRANSLATION_GET_URL = "https://novelgame.jp/trans/api_get_trans";
 const TRANSLATION_INTERVAL_MS = 500;
 const TEXT_XML_NS = "urn:tyrano-android:translations:1";
-const protectedWebsiteFiles = new Set(["index.html", "game.html", "strings.json"]);
+const protectedWebsiteFiles = new Set(["index.html", "game.html", "strings.json", "info.json"]);
 
 // 运行时按列表替换 website 中已存在的游戏文件；源文件在脚本运行时读取。
 const FILE_REPLACEMENTS = [
@@ -318,14 +319,6 @@ function safeAsarTarget(baseDirectory, relativePath) {
     }
     const target = path.resolve(baseDirectory, ...normalized.split("/"));
     return isInsideDirectory(baseDirectory, target) ? target : null;
-}
-
-function restoreGamePlaceholder(html) {
-    const restored = html.replace(/const GAME = \{[\s\S]*?\n\s*\};/, "const GAME = {};");
-    if (!restored.includes("const GAME = {};")) {
-        throw new Error("website/index.html 中未找到 const GAME = {}; 注入占位符。");
-    }
-    return restored;
 }
 
 function sleep(ms) {
@@ -789,9 +782,6 @@ async function stagePrepare(id, localSourceArchive, metadata) {
         throw new Error("website/index.html 或 website/game.html 模板缺失。");
     }
 
-    // Allow repeat builds in the same checkout: put the GAME object back to its placeholder.
-    const templateHtml = restoreGamePlaceholder(fs.readFileSync(templateIndexPath, "utf8"));
-    fs.writeFileSync(templateIndexPath, templateHtml, "utf8");
     cleanWebsiteOutput();
 
     const tempDirectory = fs.mkdtempSync(path.join(os.tmpdir(), `novelgame-build-${id}-`));
@@ -912,17 +902,8 @@ async function stagePrepare(id, localSourceArchive, metadata) {
             gameData.intros[language] = metadata.game_info[language]?.detail ?? "";
         }
 
-        let html = fs.readFileSync(templateIndexPath, "utf8");
-        html = restoreGamePlaceholder(html);
-        const serialized = JSON.stringify(gameData, null, 4).replace(/</g, "\\u003c");
-        html = html.replace("const GAME = {};", () => `const GAME = ${serialized.
-            split("\n").map((line, index) => {
-                if (index === 0) return line;
-
-                return " ".repeat(8) + line;
-            }).join("\n")};`);
-        fs.writeFileSync(templateIndexPath, html, "utf8");
-        logger.tlog("index.html", `GAME.id=${id} (game_id) 已注入`);
+        fs.writeFileSync(GAME_JSON_PATH, `${JSON.stringify(gameData, null, 2)}\n`, "utf8");
+        logger.tlog("info.json", `GAME.id=${id} (game_id) 已写入`);
 
         logger.tlog("prepare", "done");
     } finally {
