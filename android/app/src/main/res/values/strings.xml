@@ -13,8 +13,8 @@
     <string name="external_navigation_allow" formatted="false">允许</string>
     <string name="external_navigation_cancel" formatted="false">取消</string>
     <string name="external_navigation_unavailable" formatted="false">没有可用于打开此地址的外部程序</string>
-    <string name="external_post_navigation_message" formatted="false">即将使用外部程序向以下地址提交 POST 请求：</string>
+    <string name="external_post_navigation_message" formatted="false">即将使用外部程序向以下地址提交请求：</string>
     <string name="external_post_submitting_message" formatted="false">正在向目标网站提交请求……</string>
-    <string name="external_post_invalid_message" formatted="false">无法处理该外部 POST 请求，请检查目标地址和提交数据。</string>
+    <string name="external_post_invalid_message" formatted="false">无法处理该外部请求，请检查目标地址和提交数据。</string>
     <string name="missing_assets_message" formatted="false">Tyrano Android\n\n尚未打包游戏资源。\n\n请先在项目根目录执行：\npnpm install --frozen-lockfile\npnpm run prepare:game &lt;game_id&gt;\npnpm run android:assets\n\n然后重新构建 APK。</string>
 </resources>
