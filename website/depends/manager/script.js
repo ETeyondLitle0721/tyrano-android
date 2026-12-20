@@ -33,9 +33,12 @@ const JOURNAL_KEY = MANAGER_PREFIX + "restore_journal";
 const MAX_BACKUPS = 10;
 
 const UI_TEXTS = {};
+const FILE_BRIDGE = "FileBridge";
 let currentLang = "zh-hans";
 let backupIndex = { version: 1, backups: [] };
 let toastTimer = null;
+let fileBridgeRequestId = 0;
+const fileBridgePending = new Map();
 
 function t(key, vars = {}) {
     let text = UI_TEXTS[key]?.[currentLang] || UI_TEXTS[key]?.["zh-hans"] || UI_TEXTS[key]?.["en"] || key;
@@ -308,6 +311,60 @@ function showToast(message, isError = false) {
     toastTimer = window.setTimeout(() => toast.classList.remove("visible"), 3200);
 }
 
+function hasFileBridge() {
+    return !!(window[FILE_BRIDGE] && typeof window[FILE_BRIDGE].postMessage === "function");
+}
+
+function callFileBridge(payload) {
+    return new Promise((resolve, reject) => {
+        if (!hasFileBridge()) {
+            reject(new Error("FileBridge unavailable"));
+            return;
+        }
+        const id = ++fileBridgeRequestId;
+        fileBridgePending.set(id, { resolve, reject });
+        try {
+            window[FILE_BRIDGE].postMessage(JSON.stringify({ bridge: FILE_BRIDGE, id, ...payload }));
+        } catch (error) {
+            fileBridgePending.delete(id);
+            reject(error);
+        }
+    });
+}
+
+function handleFileBridgeReply(event) {
+    let reply;
+    try {
+        reply = typeof event.data === "string" ? JSON.parse(event.data) : null;
+    } catch {
+        return;
+    }
+    if (!reply || reply.bridge !== FILE_BRIDGE || typeof reply.id !== "number") return;
+    const pending = fileBridgePending.get(reply.id);
+    if (!pending) return;
+    fileBridgePending.delete(reply.id);
+    if (reply.cancelled) {
+        pending.resolve(null);
+    } else if (reply.ok) {
+        pending.resolve(reply);
+    } else {
+        pending.reject(new Error(reply.error || "FileBridge error"));
+    }
+}
+
+async function handleImportViaBridge() {
+    let reply;
+    try {
+        reply = await callFileBridge({ action: "import" });
+    } catch (error) {
+        console.error(error);
+        showToast(t("errorImportReadFailed"), true);
+        return;
+    }
+    if (!reply) return;
+    await importBackupText(reply.content);
+}
+
 function handleCreate() {
     const input = document.getElementById("note-input");
     const note = input.value.trim();
@@ -466,7 +523,7 @@ function handleEditNote(id) {
     render();
 }
 
-function handleExport(id) {
+async function handleExport(id) {
     const record = backupIndex.backups.find((item) => item.id === id);
     if (!record) return;
 
@@ -490,11 +547,25 @@ function handleExport(id) {
         }
     };
 
-    const blob = new Blob([JSON.stringify(data)], { type: "application/json" });
+    const fileName = `novelgame-backup-${new Date(record.createdAt).toISOString().slice(0, 10)}-${sanitizeFileName(record.note)}.json`;
+    const content = JSON.stringify(data);
+
+    if (hasFileBridge()) {
+        try {
+            const reply = await callFileBridge({ action: "export", fileName, content });
+            if (reply) showToast(t("toastExported"));
+        } catch (error) {
+            console.error(error);
+            showToast(t("errorExportFailed"), true);
+        }
+        return;
+    }
+
+    const blob = new Blob([content], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;
-    link.download = `novelgame-backup-${new Date(record.createdAt).toISOString().slice(0, 10)}-${sanitizeFileName(record.note)}.json`;
+    link.download = fileName;
     document.body.appendChild(link);
     link.click();
     link.remove();
@@ -504,9 +575,21 @@ function handleExport(id) {
 
 async function handleImport(file) {
     if (!file) return;
+    let text;
+    try {
+        text = await readFileText(file);
+    } catch (error) {
+        console.error(error);
+        showToast(t("errorImportReadFailed"), true);
+        return;
+    }
+    await importBackupText(text);
+}
+
+async function importBackupText(text) {
     let parsed;
     try {
-        parsed = JSON.parse(await readFileText(file));
+        parsed = JSON.parse(text);
     } catch (error) {
         console.error(error);
         showToast(t("errorInvalidImport"), true);
@@ -637,10 +720,21 @@ function render() {
 }
 
 function bindEvents() {
+    if (hasFileBridge()) {
+        window[FILE_BRIDGE].onmessage = handleFileBridgeReply;
+    }
+
     document.getElementById("create-button").addEventListener("click", handleCreate);
     document.getElementById("clear-button").addEventListener("click", handleClear);
 
     const importInput = document.getElementById("import-input");
+    document.getElementById("import-button").addEventListener("click", () => {
+        if (hasFileBridge()) {
+            handleImportViaBridge();
+        } else {
+            importInput.click();
+        }
+    });
     importInput.addEventListener("change", (event) => {
         const file = event.target.files?.[0];
         handleImport(file);

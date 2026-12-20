@@ -5,6 +5,7 @@
 - **Android 宿主：** Kotlin + Android WebView
 - **本地资源：** AndroidX `WebViewAssetLoader`，通过 `https://appassets.androidplatform.net` 加载 APK assets
 - **资源准备：** Node.js 下载 NovelGame 资源包、提取 `app.asar` 中的网页文件，并生成游戏元数据和 `texts.xml`
+- **存档导入导出：** 管理页通过 `FileBridge` 调用 Android 系统文件选择器读写备份 JSON，浏览器中回退到标准文件输入和下载
 - **APK 构建：** Gradle 8.13；GitHub Actions 支持签名构建、Release 发布，以及从已有 Release 重建更新包
 
 ## 通过 GitHub Actions 构建
@@ -130,7 +131,7 @@ gradle -p android :app:assembleRelease
 
 Release APK 输出位置为 `android/app/build/outputs/apk/release/app-release.apk`。同一个 `applicationId` 的后续版本必须使用相同的签名密钥，否则通常无法作为已安装应用的更新包。
 
-更详细的 WebView 行为、POST 桥接和签名密钥配置说明见 [`android/README.md`](android/README.md)。
+更详细的 WebView 行为、POST 桥接、存档 FileBridge 和签名密钥配置说明见 [`android/README.md`](android/README.md)。
 
 ## 项目结构
 

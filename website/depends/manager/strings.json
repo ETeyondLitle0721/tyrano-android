@@ -538,5 +538,29 @@
 		"fr": "Échec de l'effacement ; tentative de restauration de l'état précédent.",
 		"es": "Error al borrar; se intentó restaurar el estado anterior.",
 		"pt-br": "Falha ao limpar; tentou-se restaurar o estado anterior."
+	},
+	"errorExportFailed": {
+		"zh-hans": "导出失败，未能写入文件。",
+		"zh-hant": "匯出失敗，未能寫入檔案。",
+		"en": "Export failed; the file could not be written.",
+		"ja": "書き出しに失敗しました。ファイルに書き込めませんでした。",
+		"ko": "내보내기에 실패했습니다. 파일을 쓸 수 없습니다.",
+		"ru": "Не удалось экспортировать: не удалось записать файл.",
+		"de": "Export fehlgeschlagen; die Datei konnte nicht geschrieben werden.",
+		"fr": "Échec de l'export ; le fichier n'a pas pu être écrit.",
+		"es": "Error al exportar; no se pudo escribir el archivo.",
+		"pt-br": "Falha ao exportar; não foi possível gravar o arquivo."
+	},
+	"errorImportReadFailed": {
+		"zh-hans": "无法读取所选文件。",
+		"zh-hant": "無法讀取所選檔案。",
+		"en": "The selected file could not be read.",
+		"ja": "選択したファイルを読み込めませんでした。",
+		"ko": "선택한 파일을 읽을 수 없습니다.",
+		"ru": "Не удалось прочитать выбранный файл.",
+		"de": "Die ausgewählte Datei konnte nicht gelesen werden.",
+		"fr": "Le fichier sélectionné n'a pas pu être lu.",
+		"es": "No se pudo leer el archivo seleccionado.",
+		"pt-br": "Não foi possível ler o arquivo selecionado."
 	}
 }

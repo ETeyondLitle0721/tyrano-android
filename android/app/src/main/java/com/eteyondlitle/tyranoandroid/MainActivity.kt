@@ -29,11 +29,14 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.TextView
 import android.widget.Toast
+import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import org.json.JSONObject
 import java.io.BufferedReader
+import java.io.ByteArrayOutputStream
+import java.io.IOException
 import java.io.InputStreamReader
 import java.net.InetAddress
 import java.net.InetSocketAddress
@@ -52,6 +55,15 @@ class MainActivity : Activity() {
         val createdAtElapsedRealtime: Long
     )
 
+    private data class PendingFileBridgeRequest(
+        val id: Int,
+        val action: String,
+        val fileName: String,
+        val content: String,
+        val replyProxy: JavaScriptReplyProxy,
+        val createdAtElapsedRealtime: Long
+    )
+
     private lateinit var container: FrameLayout
     private lateinit var webView: WebView
     private var customView: View? = null
@@ -62,6 +74,8 @@ class MainActivity : Activity() {
     private var externalNavigationDialog: AlertDialog? = null
     private val pendingExternalPosts = ConcurrentHashMap<String, PendingPostRequest>()
     private val postBridgeServerLock = Any()
+    private val fileBridgeLock = Any()
+    private var pendingFileBridgeRequest: PendingFileBridgeRequest? = null
 
     @Volatile
     private var postBridgeServer: ServerSocket? = null
@@ -134,7 +148,7 @@ class MainActivity : Activity() {
 
             WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG)
 
-            // Expose the POST bridge only to the bundled game's exact HTTPS origin.
+            // Expose the bridges only to the bundled game's exact HTTPS origin.
             // Subframes are rejected again in the callback as a defense in depth.
             if (WebViewFeature.isFeatureSupported(WebViewFeature.WEB_MESSAGE_LISTENER)) {
                 WebViewCompat.addWebMessageListener(
@@ -149,8 +163,21 @@ class MainActivity : Activity() {
                         Log.w(TAG, "Ignored POST bridge message from $sourceOrigin (mainFrame=$isMainFrame)")
                     }
                 }
+
+                WebViewCompat.addWebMessageListener(
+                    this,
+                    FILE_BRIDGE_JS_OBJECT,
+                    setOf(ASSET_ORIGIN)
+                ) { _, message, sourceOrigin, isMainFrame, replyProxy ->
+                    if (isMainFrame && isTrustedAssetOrigin(sourceOrigin)) {
+                        val payload = message.data
+                        runOnUiThread { handleFileBridgeMessage(payload, replyProxy) }
+                    } else {
+                        Log.w(TAG, "Ignored FileBridge message from $sourceOrigin (mainFrame=$isMainFrame)")
+                    }
+                }
             } else {
-                Log.e(TAG, "This Android System WebView does not support the secure POST bridge")
+                Log.e(TAG, "This Android System WebView does not support the secure JS bridges")
             }
 
             webViewClient = object : WebViewClient() {
@@ -720,8 +747,188 @@ class MainActivity : Activity() {
         Toast.makeText(this, message, Toast.LENGTH_LONG).show()
     }
 
+    private fun handleFileBridgeMessage(rawMessage: String?, replyProxy: JavaScriptReplyProxy) {
+        var id = 0
+        if (rawMessage.isNullOrBlank() ||
+            rawMessage.toByteArray(StandardCharsets.UTF_8).size > MAX_FILE_BRIDGE_MESSAGE_BYTES
+        ) {
+            replyFileBridge(replyProxy, 0, error = "Invalid FileBridge message")
+            return
+        }
+
+        try {
+            val payload = JSONObject(rawMessage)
+            if (payload.optString("bridge") != FILE_BRIDGE_JS_OBJECT) {
+                throw IllegalArgumentException("Invalid bridge name")
+            }
+            id = payload.optInt("id", 0)
+            if (id <= 0) throw IllegalArgumentException("Invalid request id")
+
+            when (payload.optString("action")) {
+                FILE_BRIDGE_ACTION_IMPORT -> startFileBridgeImport(id, replyProxy)
+                FILE_BRIDGE_ACTION_EXPORT -> startFileBridgeExport(
+                    id,
+                    payload.optString("fileName"),
+                    payload.optString("content"),
+                    replyProxy
+                )
+                else -> throw IllegalArgumentException("Unsupported FileBridge action")
+            }
+        } catch (error: Exception) {
+            Log.w(TAG, "Rejected FileBridge message", error)
+            replyFileBridge(replyProxy, id, error = "Invalid FileBridge request")
+        }
+    }
+
+    private fun startFileBridgeImport(id: Int, replyProxy: JavaScriptReplyProxy) {
+        val request = PendingFileBridgeRequest(
+            id = id,
+            action = FILE_BRIDGE_ACTION_IMPORT,
+            fileName = "",
+            content = "",
+            replyProxy = replyProxy,
+            createdAtElapsedRealtime = SystemClock.elapsedRealtime()
+        )
+        if (!setPendingFileBridgeRequest(request)) {
+            replyFileBridge(replyProxy, id, error = "Another file operation is in progress")
+            return
+        }
+
+        val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
+            type = "*/*"
+            addCategory(Intent.CATEGORY_OPENABLE)
+            putExtra(Intent.EXTRA_MIME_TYPES, arrayOf("application/json", "text/plain"))
+            putExtra(Intent.EXTRA_TITLE, "novelgame-backup.json")
+        }
+        try {
+            startActivityForResult(intent, FILE_BRIDGE_IMPORT_REQUEST_CODE)
+        } catch (error: Exception) {
+            clearPendingFileBridgeRequest()
+            Log.w(TAG, "Unable to open backup file picker", error)
+            replyFileBridge(replyProxy, id, error = "Unable to open file picker")
+        }
+    }
+
+    private fun startFileBridgeExport(
+        id: Int,
+        fileName: String,
+        content: String,
+        replyProxy: JavaScriptReplyProxy
+    ) {
+        if (content.toByteArray(StandardCharsets.UTF_8).size > MAX_FILE_BRIDGE_EXPORT_BYTES) {
+            replyFileBridge(replyProxy, id, error = "Backup file is too large")
+            return
+        }
+
+        val safeName = sanitizeFileBridgeName(fileName)
+        val request = PendingFileBridgeRequest(
+            id = id,
+            action = FILE_BRIDGE_ACTION_EXPORT,
+            fileName = safeName,
+            content = content,
+            replyProxy = replyProxy,
+            createdAtElapsedRealtime = SystemClock.elapsedRealtime()
+        )
+        if (!setPendingFileBridgeRequest(request)) {
+            replyFileBridge(replyProxy, id, error = "Another file operation is in progress")
+            return
+        }
+
+        val intent = Intent(Intent.ACTION_CREATE_DOCUMENT).apply {
+            type = "application/json"
+            addCategory(Intent.CATEGORY_OPENABLE)
+            putExtra(Intent.EXTRA_TITLE, safeName)
+        }
+        try {
+            startActivityForResult(intent, FILE_BRIDGE_EXPORT_REQUEST_CODE)
+        } catch (error: Exception) {
+            clearPendingFileBridgeRequest()
+            Log.w(TAG, "Unable to open backup file saver", error)
+            replyFileBridge(replyProxy, id, error = "Unable to open file saver")
+        }
+    }
+
+    private fun readFileBridgeText(uri: Uri): String {
+        contentResolver.openInputStream(uri).use { input ->
+            if (input == null) throw IOException("Unable to open input stream")
+            val buffer = ByteArray(8192)
+            val output = ByteArrayOutputStream()
+            var total = 0
+            while (true) {
+                val read = input.read(buffer)
+                if (read < 0) break
+                total += read
+                if (total > MAX_FILE_BRIDGE_IMPORT_BYTES) throw IOException("Backup file is too large")
+                output.write(buffer, 0, read)
+            }
+            return String(output.toByteArray(), StandardCharsets.UTF_8)
+        }
+    }
+
+    private fun writeFileBridgeText(uri: Uri, content: String) {
+        contentResolver.openOutputStream(uri).use { output ->
+            if (output == null) throw IOException("Unable to open output stream")
+            output.write(content.toByteArray(StandardCharsets.UTF_8))
+            output.flush()
+        }
+    }
+
+    private fun setPendingFileBridgeRequest(request: PendingFileBridgeRequest): Boolean =
+        synchronized(fileBridgeLock) {
+            val current = pendingFileBridgeRequest
+            if (current != null &&
+                SystemClock.elapsedRealtime() - current.createdAtElapsedRealtime <= FILE_BRIDGE_REQUEST_TTL_MS
+            ) {
+                false
+            } else {
+                pendingFileBridgeRequest = request
+                true
+            }
+        }
+
+    private fun takePendingFileBridgeRequest(): PendingFileBridgeRequest? =
+        synchronized(fileBridgeLock) {
+            val request = pendingFileBridgeRequest
+            pendingFileBridgeRequest = null
+            request
+        }
+
+    private fun clearPendingFileBridgeRequest() {
+        synchronized(fileBridgeLock) { pendingFileBridgeRequest = null }
+    }
+
+    private fun sanitizeFileBridgeName(name: String): String {
+        val cleaned = name.trim()
+            .replace(Regex("[\\\\/:*?\"<>|\\r\\n\\t]"), "_")
+            .take(120)
+        return cleaned.ifEmpty { "novelgame-backup.json" }
+    }
+
+    private fun replyFileBridge(
+        replyProxy: JavaScriptReplyProxy,
+        id: Int,
+        content: String? = null,
+        cancelled: Boolean = false,
+        error: String? = null
+    ) {
+        val reply = JSONObject().apply {
+            put("bridge", FILE_BRIDGE_JS_OBJECT)
+            put("id", id)
+            put("ok", !cancelled && error == null)
+            if (cancelled) put("cancelled", true)
+            if (error != null) put("error", error)
+            if (content != null) put("content", content)
+        }
+        try {
+            replyProxy.postMessage(reply.toString())
+        } catch (error: Exception) {
+            Log.w(TAG, "Failed to reply to FileBridge", error)
+        }
+    }
+
     private fun recoverFromRendererExit(oldWebView: WebView) {
         val restoreUrl = oldWebView.url ?: currentPageUrl
+        clearPendingFileBridgeRequest()
         if (customView != null) hideCustomView()
         container.removeView(oldWebView)
         oldWebView.destroy()
@@ -818,12 +1025,45 @@ class MainActivity : Activity() {
         }
     }
 
+    @Deprecated("Deprecated in Android API; kept for the system file picker")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != FILE_BRIDGE_IMPORT_REQUEST_CODE &&
+            requestCode != FILE_BRIDGE_EXPORT_REQUEST_CODE
+        ) return
+
+        val request = takePendingFileBridgeRequest() ?: return
+        val uri = if (resultCode == Activity.RESULT_OK) data?.data else null
+        if (uri == null) {
+            replyFileBridge(request.replyProxy, request.id, cancelled = true)
+            return
+        }
+
+        when (requestCode) {
+            FILE_BRIDGE_IMPORT_REQUEST_CODE -> try {
+                val text = readFileBridgeText(uri)
+                replyFileBridge(request.replyProxy, request.id, content = text)
+            } catch (error: Exception) {
+                Log.w(TAG, "Failed to read imported backup", error)
+                replyFileBridge(request.replyProxy, request.id, error = "Unable to read file")
+            }
+            FILE_BRIDGE_EXPORT_REQUEST_CODE -> try {
+                writeFileBridgeText(uri, request.content)
+                replyFileBridge(request.replyProxy, request.id)
+            } catch (error: Exception) {
+                Log.w(TAG, "Failed to write exported backup", error)
+                replyFileBridge(request.replyProxy, request.id, error = "Unable to write file")
+            }
+        }
+    }
+
     override fun onDestroy() {
         exitDialog?.dismiss()
         exitDialog = null
         externalNavigationDialog?.dismiss()
         externalNavigationDialog = null
         pendingExternalPosts.clear()
+        clearPendingFileBridgeRequest()
         synchronized(postBridgeServerLock) {
             try {
                 postBridgeServer?.close()
@@ -862,6 +1102,15 @@ class MainActivity : Activity() {
         private const val POST_BRIDGE_SOCKET_TIMEOUT_MS = 5000
         private const val POST_BRIDGE_TOKEN_TTL_MS = 2 * 60 * 1000L
         private val POST_BRIDGE_PATH_REGEX = Regex("^/post/([0-9a-f]{32})$")
+        private const val FILE_BRIDGE_JS_OBJECT = "FileBridge"
+        private const val FILE_BRIDGE_ACTION_IMPORT = "import"
+        private const val FILE_BRIDGE_ACTION_EXPORT = "export"
+        private const val FILE_BRIDGE_IMPORT_REQUEST_CODE = 4301
+        private const val FILE_BRIDGE_EXPORT_REQUEST_CODE = 4302
+        private const val MAX_FILE_BRIDGE_MESSAGE_BYTES = 6 * 1024 * 1024
+        private const val MAX_FILE_BRIDGE_IMPORT_BYTES = 4 * 1024 * 1024
+        private const val MAX_FILE_BRIDGE_EXPORT_BYTES = 4 * 1024 * 1024
+        private const val FILE_BRIDGE_REQUEST_TTL_MS = 5 * 60 * 1000L
         private const val BACK_PRESS_CONFIRM_WINDOW_MS = 2500L
     }
 }

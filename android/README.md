@@ -95,6 +95,7 @@ gradle -p android :app:assembleRelease
 - 仅本地 HTTPS 虚拟域名的主框架导航留在应用内。其他主框架页面导航会先显示确认框，获准后交给系统应用打开；iframe、图片、脚本和样式等子资源请求不触发该确认。
 - 支持 HTML 全屏自定义视图。WebView 渲染进程退出时会重建 WebView，并尝试恢复当前页面。
 - 在游戏页、启动页或管理页，返回键需要连续按两次才会显示退出确认；游戏页可选择返回启动页或退出应用。其他页面优先返回 WebView 历史记录。
+- 管理页的存档导入和导出通过 `FileBridge` 调用系统文件选择器，用户自行选择读取或保存的 JSON 文件；普通浏览器中仍使用标准文件输入和下载链接。
 
 ## 外部 POST 桥接
 
@@ -118,6 +119,47 @@ window.RequestBridge.postMessage(JSON.stringify({
 由于 Android WebView 的普通导航回调不处理 POST，宿主会临时启动一个只绑定 `127.0.0.1` 的本地 HTTP 中转服务。外部浏览器打开一次性中转地址后，中转页自动提交隐藏 HTML 表单。表单数据仅暂存在应用内存中，不放进中转 URL；Token 只能使用一次，并在两分钟后过期。
 
 该方式通过普通 HTML 表单提交，适用于 `application/x-www-form-urlencoded` 字段；它不会复制 WebView Cookie、任意请求头，也不能转发原始 multipart 或 JSON 请求体。目标站点若校验 Origin、Referer 或 WebView 登录会话，需要针对实际站点单独验证。
+
+## 存档文件桥接
+
+`manager.html` 的备份导入和导出在 Android 中通过 `window.FileBridge` 完成。与 `RequestBridge` 一样，它由 `WebViewCompat.addWebMessageListener` 提供，只接受 `https://appassets.androidplatform.net` 精确来源的主框架消息，不接受子框架消息。
+
+导入备份时，页面请求 Android 打开文件选择器：
+
+```javascript
+window.FileBridge.postMessage(JSON.stringify({
+  bridge: "FileBridge",
+  id: 1,
+  action: "import"
+}));
+```
+
+导出备份时，页面把完整 JSON 文本交给 Android 保存到用户选择的位置：
+
+```javascript
+window.FileBridge.postMessage(JSON.stringify({
+  bridge: "FileBridge",
+  id: 2,
+  action: "export",
+  fileName: "novelgame-backup-2026-01-01-note.json",
+  content: jsonText
+}));
+```
+
+Android 通过 `ACTION_OPEN_DOCUMENT` / `ACTION_CREATE_DOCUMENT` 调用系统的存储访问框架，由用户决定实际读取或写入的文件，应用不直接申请存储权限。页面通过注入对象的 `onmessage` 回调接收回复，按 `bridge` 和 `id` 与请求配对：
+
+```javascript
+window.FileBridge.onmessage = (event) => {
+  const reply = JSON.parse(event.data);
+  if (reply.bridge !== "FileBridge") return;
+  // reply.ok 表示成功；reply.cancelled 表示用户取消；reply.error 为错误说明
+  // 导入成功时 reply.content 是所选文件的 UTF-8 文本
+};
+```
+
+成功导入的回复包含 `content`；成功导出的回复只有状态。用户取消时回复带 `cancelled: true`，页面不会弹出错误提示。一次只允许一个文件操作，超过五分钟未完成或未收到 `onActivityResult` 的请求会被丢弃；导入和导出的文件内容上限均为 4 MB，桥接消息上限为 6 MB。
+
+备份 JSON 格式与浏览器端一致，仍然由管理器页面负责解析、校验和恢复。普通浏览器没有 `FileBridge` 时会回退到 `<input type="file">` 和 `<a download>`，因此同一套网页资源仍可直接在浏览器中打开。
 
 ## 上传 Android 签名密钥到 GitHub
 
