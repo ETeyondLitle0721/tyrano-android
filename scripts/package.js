@@ -23,7 +23,7 @@ const APP_STRINGS = {
         exit_confirm_title: "退出确认",
         dialog_source_launcher: "来自启动器",
         dialog_source_game: "来自游戏页面",
-        exit_confirm_message: "当前位于游戏页面。请选择返回启动器或退出应用程序。",
+        exit_confirm_message: "当前位于游戏页面，请选择您的操作。",
         return_to_launcher: "返回启动器",
         exit_app: "退出应用程序",
         external_navigation_title: "跳转到外部程序",
@@ -38,7 +38,7 @@ const APP_STRINGS = {
         exit_confirm_title: "結束確認",
         dialog_source_launcher: "來自啟動器",
         dialog_source_game: "來自遊戲頁面",
-        exit_confirm_message: "目前位於遊戲頁面。請選擇返回啟動器或結束應用程式。",
+        exit_confirm_message: "目前位於遊戲頁面，請選擇您的操作。",
         return_to_launcher: "返回啟動器",
         exit_app: "結束應用程式",
         external_navigation_title: "跳轉至外部程式",
@@ -53,7 +53,7 @@ const APP_STRINGS = {
         exit_confirm_title: "Exit confirmation",
         dialog_source_launcher: "From launcher",
         dialog_source_game: "From game page",
-        exit_confirm_message: "You are currently on the game page. Choose whether to return to the launcher or exit the application.",
+        exit_confirm_message: "You are currently on the game page. Please select your action.",
         return_to_launcher: "Return to launcher",
         exit_app: "Exit application",
         external_navigation_title: "Open in external app",
@@ -68,7 +68,7 @@ const APP_STRINGS = {
         exit_confirm_title: "終了の確認",
         dialog_source_launcher: "ランチャーから",
         dialog_source_game: "ゲーム画面から",
-        exit_confirm_message: "現在ゲーム画面です。ランチャーに戻るか、アプリケーションを終了するか選択してください。",
+        exit_confirm_message: "現在、ゲームページにいます。行いたい操作を選択してください。",
         return_to_launcher: "ランチャーに戻る",
         exit_app: "アプリケーションを終了",
         external_navigation_title: "外部アプリで開く",
@@ -83,7 +83,7 @@ const APP_STRINGS = {
         exit_confirm_title: "종료 확인",
         dialog_source_launcher: "런처에서",
         dialog_source_game: "게임 화면에서",
-        exit_confirm_message: "현재 게임 화면입니다. 런처로 돌아가거나 애플리케이션을 종료할지 선택하세요.",
+        exit_confirm_message: "현재 게임 페이지에 있습니다. 수행하고자 하는 작업을 선택해 주세요.",
         return_to_launcher: "런처로 돌아가기",
         exit_app: "애플리케이션 종료",
         external_navigation_title: "외부 앱으로 열기",
@@ -98,7 +98,7 @@ const APP_STRINGS = {
         exit_confirm_title: "Подтверждение выхода",
         dialog_source_launcher: "Из лаунчера",
         dialog_source_game: "Со страницы игры",
-        exit_confirm_message: "Сейчас открыта страница игры. Выберите, вернуться в лаунчер или выйти из приложения.",
+        exit_confirm_message: "Вы находитесь на странице игры. Выберите, что вы хотите сделать.",
         return_to_launcher: "Вернуться в лаунчер",
         exit_app: "Выйти из приложения",
         external_navigation_title: "Переход во внешнее приложение",
@@ -113,7 +113,7 @@ const APP_STRINGS = {
         exit_confirm_title: "Beendigung bestätigen",
         dialog_source_launcher: "Vom Launcher",
         dialog_source_game: "Von der Spielseite",
-        exit_confirm_message: "Sie befinden sich derzeit auf der Spielseite. Wählen Sie, ob Sie zum Launcher zurückkehren oder die Anwendung beenden möchten.",
+        exit_confirm_message: "Du befindest dich aktuell auf der Spieleseite. Bitte wähle die Aktion aus, die du ausführen möchtest.",
         return_to_launcher: "Zum Launcher zurückkehren",
         exit_app: "Anwendung beenden",
         external_navigation_title: "In externer App öffnen",
@@ -128,7 +128,7 @@ const APP_STRINGS = {
         exit_confirm_title: "Confirmation de sortie",
         dialog_source_launcher: "Depuis le lanceur",
         dialog_source_game: "Depuis la page du jeu",
-        exit_confirm_message: "Vous êtes actuellement sur la page du jeu. Choisissez de revenir au lanceur ou de quitter l'application.",
+        exit_confirm_message: "Vous êtes actuellement sur la page du jeu. Veuillez sélectionner l'action que vous souhaitez effectuer.",
         return_to_launcher: "Revenir au lanceur",
         exit_app: "Quitter l'application",
         external_navigation_title: "Ouvrir dans une application externe",
@@ -143,7 +143,7 @@ const APP_STRINGS = {
         exit_confirm_title: "Confirmar salida",
         dialog_source_launcher: "Desde el iniciador",
         dialog_source_game: "Desde la página del juego",
-        exit_confirm_message: "Actualmente está en la página del juego. Elija volver al iniciador o salir de la aplicación.",
+        exit_confirm_message: "Te encuentras actualmente en la página del juego. Por favor, selecciona la acción que deseas realizar.",
         return_to_launcher: "Volver al iniciador",
         exit_app: "Salir de la aplicación",
         external_navigation_title: "Abrir en una aplicación externa",
@@ -158,7 +158,7 @@ const APP_STRINGS = {
         exit_confirm_title: "Confirmar saída",
         dialog_source_launcher: "Do iniciador",
         dialog_source_game: "Da página do jogo",
-        exit_confirm_message: "Você está na página do jogo atualmente. Escolha voltar ao iniciador ou sair do aplicativo.",
+        exit_confirm_message: "Você está, no momento, na página do jogo. Selecione a ação que deseja realizar.",
         return_to_launcher: "Voltar ao iniciador",
         exit_app: "Sair do aplicativo",
         external_navigation_title: "Abrir em aplicativo externo",
@@ -169,6 +169,18 @@ const APP_STRINGS = {
         external_post_navigation_message: "Uma solicitação POST será enviada ao seguinte endereço por meio de um aplicativo externo:",
         external_post_invalid_message: "Não é possível processar esta solicitação POST externa. Verifique o endereço de destino e os dados enviados."
     }
+};
+const LAUNCHER_EXIT_MESSAGES = {
+    "zh-hans": "确定要退出应用程序吗？",
+    "zh-hant": "確定要退出應用程式嗎？",
+    en: "Are you sure you want to exit the application?",
+    ja: "アプリケーションを終了してもよろしいですか？",
+    ko: "애플리케이션을 종료하시겠습니까?",
+    ru: "Вы уверены, что хотите выйти из приложения?",
+    de: "Möchten Sie die Anwendung wirklich beenden?",
+    fr: "Voulez-vous vraiment quitter l'application ?",
+    es: "¿Está seguro de que desea salir de la aplicación?",
+    "pt-br": "Tem certeza de que deseja sair do aplicativo?"
 };
 const DEFAULT_APP_NAME = "Tyrano Android";
 const ANDROID_LAUNCHER_ICON_DIRS = [
@@ -300,7 +312,11 @@ for (const [language, directory] of Object.entries(ANDROID_LOCALES)) {
     const name = String(titles[language] ?? "").trim()
         || String(titles.en ?? "").trim()
         || DEFAULT_APP_NAME;
-    const appStrings = APP_STRINGS[language] ?? APP_STRINGS["zh-hans"];
+    const appStrings = {
+        ...(APP_STRINGS[language] ?? APP_STRINGS["zh-hans"]),
+        launcher_exit_confirm_message:
+            LAUNCHER_EXIT_MESSAGES[language] ?? LAUNCHER_EXIT_MESSAGES["zh-hans"]
+    };
     const strings = [
         `    <string name="app_name" formatted="false">${escapeXml(name)}</string>`,
         ...Object.entries(appStrings).map(([key, value]) =>

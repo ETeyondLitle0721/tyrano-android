@@ -342,9 +342,9 @@ class MainActivity : Activity() {
 
     private fun returnToLauncher() {
         lastBackPressTime = 0L
-        currentPageUrl = LAUNCHER_URL
-        applyPageOrientation(LAUNCHER_URL)
-        webView.loadUrl(LAUNCHER_URL)
+        currentPageUrl = LAUNCHER_RETURN_URL
+        applyPageOrientation(LAUNCHER_RETURN_URL)
+        webView.loadUrl(LAUNCHER_RETURN_URL)
     }
 
     private fun showExitConfirmationDialog() {
@@ -354,6 +354,18 @@ class MainActivity : Activity() {
             .setMessage(getString(R.string.exit_confirm_message))
             .setPositiveButton(getString(R.string.return_to_launcher)) { _, _ -> returnToLauncher() }
             .setNegativeButton(getString(R.string.exit_app)) { _, _ -> finish() }
+            .setOnCancelListener { lastBackPressTime = 0L }
+            .create()
+        exitDialog?.show()
+    }
+
+    private fun showLauncherExitConfirmationDialog() {
+        exitDialog?.dismiss()
+        exitDialog = AlertDialog.Builder(this)
+            .setTitle(getString(R.string.exit_confirm_title))
+            .setMessage(getString(R.string.launcher_exit_confirm_message))
+            .setPositiveButton(getString(R.string.exit_app)) { _, _ -> finish() }
+            .setNegativeButton(android.R.string.cancel, null)
             .setOnCancelListener { lastBackPressTime = 0L }
             .create()
         exitDialog?.show()
@@ -757,11 +769,16 @@ class MainActivity : Activity() {
             return
         }
 
-        if (isGamePage(currentWebViewUrl())) {
+        val currentUrl = currentWebViewUrl()
+        if (isGamePage(currentUrl) || isLauncherPage(currentUrl)) {
             val now = SystemClock.elapsedRealtime()
             if (now - lastBackPressTime <= BACK_PRESS_CONFIRM_WINDOW_MS) {
                 lastBackPressTime = 0L
-                showExitConfirmationDialog()
+                if (isGamePage(currentUrl)) {
+                    showExitConfirmationDialog()
+                } else {
+                    showLauncherExitConfirmationDialog()
+                }
             } else {
                 lastBackPressTime = now
             }
@@ -805,6 +822,7 @@ class MainActivity : Activity() {
         private const val ASSET_DOMAIN = "appassets.androidplatform.net"
         private const val ASSET_ORIGIN = "https://appassets.androidplatform.net"
         private const val LAUNCHER_URL = "https://appassets.androidplatform.net/assets/index.html"
+        private const val LAUNCHER_RETURN_URL = LAUNCHER_URL + "?from_back=yes"
         private const val POST_BRIDGE_JS_OBJECT = "RequestBridge"
         private const val LOOPBACK_ADDRESS = "127.0.0.1"
         private const val MAX_POST_BRIDGE_MESSAGE_BYTES = 64 * 1024
