@@ -1,4 +1,4 @@
-name: Build Android APK Update
+name: Update Android APK
 
 on:
   workflow_dispatch:
