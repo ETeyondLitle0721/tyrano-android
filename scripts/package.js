@@ -32,6 +32,7 @@ const APP_STRINGS = {
         external_navigation_cancel: "取消",
         external_navigation_unavailable: "没有可用于打开此地址的外部程序",
         external_post_navigation_message: "即将使用外部程序向以下地址提交 POST 请求：",
+        external_post_submitting_message: "正在向目标网站提交请求……",
         external_post_invalid_message: "无法处理该外部 POST 请求，请检查目标地址和提交数据。"
     },
     "zh-hant": {
@@ -47,6 +48,7 @@ const APP_STRINGS = {
         external_navigation_cancel: "取消",
         external_navigation_unavailable: "沒有可用於開啟此網址的外部程式",
         external_post_navigation_message: "即將使用外部程式向以下網址提交 POST 請求：",
+        external_post_submitting_message: "正在向目標網站提交請求……",
         external_post_invalid_message: "無法處理此外部 POST 請求，請檢查目標網址與提交資料。"
     },
     en: {
@@ -62,6 +64,7 @@ const APP_STRINGS = {
         external_navigation_cancel: "Cancel",
         external_navigation_unavailable: "No external app is available to open this address",
         external_post_navigation_message: "A POST request will be sent to the following address via an external app:",
+        external_post_submitting_message: "Submitting the request to the target website...",
         external_post_invalid_message: "Unable to handle this external POST request. Please check the target address and submitted data."
     },
     ja: {
@@ -77,6 +80,7 @@ const APP_STRINGS = {
         external_navigation_cancel: "キャンセル",
         external_navigation_unavailable: "このアドレスを開ける外部アプリがありません",
         external_post_navigation_message: "次のアドレスに外部アプリから POST リクエストを送信します：",
+        external_post_submitting_message: "対象のウェブサイトにリクエストを送信しています……",
         external_post_invalid_message: "この外部 POST リクエストを処理できません。送信先アドレスと送信データを確認してください。"
     },
     ko: {
@@ -92,6 +96,7 @@ const APP_STRINGS = {
         external_navigation_cancel: "취소",
         external_navigation_unavailable: "이 주소를 열 수 있는 외부 앱이 없습니다",
         external_post_navigation_message: "다음 주소로 외부 앱을 통해 POST 요청을 보냅니다:",
+        external_post_submitting_message: "대상 웹사이트에 요청을 제출하는 중……",
         external_post_invalid_message: "이 외부 POST 요청을 처리할 수 없습니다. 대상 주소와 전송 데이터를 확인하세요."
     },
     ru: {
@@ -107,6 +112,7 @@ const APP_STRINGS = {
         external_navigation_cancel: "Отмена",
         external_navigation_unavailable: "Нет внешнего приложения для открытия этого адреса",
         external_post_navigation_message: "Через внешнее приложение будет отправлен POST-запрос на следующий адрес:",
+        external_post_submitting_message: "Отправка запроса на целевой сайт……",
         external_post_invalid_message: "Не удалось обработать внешний POST-запрос. Проверьте адрес назначения и отправляемые данные."
     },
     de: {
@@ -122,6 +128,7 @@ const APP_STRINGS = {
         external_navigation_cancel: "Abbrechen",
         external_navigation_unavailable: "Es ist keine externe App zum Öffnen dieser Adresse verfügbar",
         external_post_navigation_message: "An die folgende Adresse wird über eine externe App eine POST-Anfrage gesendet:",
+        external_post_submitting_message: "Die Anfrage wird an die Zielwebsite gesendet……",
         external_post_invalid_message: "Diese externe POST-Anfrage kann nicht verarbeitet werden. Bitte überprüfen Sie die Zieladresse und die übermittelten Daten."
     },
     fr: {
@@ -137,6 +144,7 @@ const APP_STRINGS = {
         external_navigation_cancel: "Annuler",
         external_navigation_unavailable: "Aucune application externe n’est disponible pour ouvrir cette adresse",
         external_post_navigation_message: "Une requête POST va être envoyée à l’adresse suivante via une application externe :",
+        external_post_submitting_message: "Envoi de la requête vers le site cible……",
         external_post_invalid_message: "Impossible de traiter cette requête POST externe. Veuillez vérifier l’adresse cible et les données envoyées."
     },
     es: {
@@ -152,6 +160,7 @@ const APP_STRINGS = {
         external_navigation_cancel: "Cancelar",
         external_navigation_unavailable: "No hay ninguna aplicación externa disponible para abrir esta dirección",
         external_post_navigation_message: "Se enviará una solicitud POST a la siguiente dirección mediante una aplicación externa:",
+        external_post_submitting_message: "Enviando la solicitud al sitio de destino……",
         external_post_invalid_message: "No se puede procesar esta solicitud POST externa. Compruebe la dirección de destino y los datos enviados."
     },
     "pt-br": {
@@ -167,6 +176,7 @@ const APP_STRINGS = {
         external_navigation_cancel: "Cancelar",
         external_navigation_unavailable: "Não há nenhum aplicativo externo disponível para abrir este endereço",
         external_post_navigation_message: "Uma solicitação POST será enviada ao seguinte endereço por meio de um aplicativo externo:",
+        external_post_submitting_message: "Enviando a solicitação para o site de destino……",
         external_post_invalid_message: "Não é possível processar esta solicitação POST externa. Verifique o endereço de destino e os dados enviados."
     }
 };
