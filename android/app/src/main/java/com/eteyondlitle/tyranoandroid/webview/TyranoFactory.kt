@@ -23,7 +23,7 @@ import androidx.webkit.WebViewFeature
 import com.eteyondlitle.tyranoandroid.BuildConfig
 
 /** Creates a WebView and wires its platform callbacks to the owning Activity. */
-internal class TyranoViewFactory(
+internal class TyranoFactory(
     private val activity: Activity,
     private val assetLoader: WebViewAssetLoader,
     private val callbacks: Callbacks
