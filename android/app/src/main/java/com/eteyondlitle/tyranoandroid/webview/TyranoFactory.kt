@@ -1,4 +1,4 @@
-package com.eteyondlitle.tyranoandroid.web
+package com.eteyondlitle.tyranoandroid.webview
 
 import android.annotation.SuppressLint
 import android.app.Activity
@@ -19,10 +19,11 @@ import androidx.webkit.JavaScriptReplyProxy
 import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+
 import com.eteyondlitle.tyranoandroid.BuildConfig
 
 /** Creates a WebView and wires its platform callbacks to the owning Activity. */
-internal class TyranoWebViewFactory(
+internal class TyranoViewFactory(
     private val activity: Activity,
     private val assetLoader: WebViewAssetLoader,
     private val callbacks: Callbacks

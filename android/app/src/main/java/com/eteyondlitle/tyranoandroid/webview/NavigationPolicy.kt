@@ -1,4 +1,4 @@
-package com.eteyondlitle.tyranoandroid.web
+package com.eteyondlitle.tyranoandroid.webview
 
 import android.net.Uri
 

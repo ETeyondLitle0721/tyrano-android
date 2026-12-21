@@ -28,9 +28,9 @@ import androidx.webkit.WebViewAssetLoader
 import com.eteyondlitle.tyranoandroid.bridge.FileBridgeController
 import com.eteyondlitle.tyranoandroid.bridge.LocalPostBridgeServer
 import com.eteyondlitle.tyranoandroid.bridge.RequestBridgeController
-import com.eteyondlitle.tyranoandroid.webpage.NavigationPolicy
-import com.eteyondlitle.tyranoandroid.webpage.PagePolicy
-import com.eteyondlitle.tyranoandroid.webpage.TyranoWebViewFactory
+import com.eteyondlitle.tyranoandroid.webview.NavigationPolicy
+import com.eteyondlitle.tyranoandroid.webview.PagePolicy
+import com.eteyondlitle.tyranoandroid.webview.TyranoFactory
 
 class MainActivity : Activity() {
     private lateinit var container: FrameLayout
@@ -90,10 +90,10 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun createWebView(): WebView = TyranoWebViewFactory(
+    private fun createWebView(): WebView = TyranoFactory(
         activity = this,
         assetLoader = assetLoader,
-        callbacks = TyranoWebViewFactory.Callbacks(
+        callbacks = TyranoFactory.Callbacks(
             onPostBridgeMessage = ::handlePostBridgeMessage,
             onFileBridgeMessage = fileBridgeController::handleMessage,
             isTrustedAssetOrigin = { uri -> NavigationPolicy.isTrustedAssetOrigin(uri) },
