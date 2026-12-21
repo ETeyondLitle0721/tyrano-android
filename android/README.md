@@ -97,6 +97,18 @@ gradle -p android :app:assembleRelease
 - 在游戏页、启动页或管理页，返回键需要连续按两次才会显示退出确认；游戏页可选择返回启动页或退出应用。其他页面优先返回 WebView 历史记录。
 - 管理页的存档导入和导出通过 `FileBridge` 调用系统文件选择器，用户自行选择读取或保存的 JSON 文件；普通浏览器中仍使用标准文件输入和下载链接。
 
+### Android 原生代码结构
+
+- `MainActivity.kt`：Activity 生命周期、窗口与沉浸式系统栏、页面方向、对话框、文件选择器结果和模块协调。
+- `web/TyranoWebViewFactory.kt`：WebView 设置、WebViewClient/WebChromeClient，以及安全 JS 消息监听器的注册。
+- `web/PagePolicy.kt`：启动页、管理页和游戏页识别，以及本地资源 URL 常量。
+- `web/NavigationPolicy.kt`：本地 HTTPS 资源来源与导航信任校验。
+- `bridge/RequestBridgeController.kt`：RequestBridge 消息校验、POST 字段限制和确认流程入口。
+- `bridge/LocalPostBridgeServer.kt`：仅绑定 `127.0.0.1` 的 POST 中转服务、一次性 Token 和 HTML 表单响应。
+- `bridge/FileBridgeController.kt`：FileBridge 消息处理、文件选择器请求状态及有大小限制的文件读写。
+
+沉浸式模式通过 AndroidX `WindowInsetsControllerCompat` 实现：应用隐藏状态栏和导航栏，同时使用 `BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE`，由系统处理屏幕边缘手势、临时显示与自动隐藏。
+
 ## 外部 POST 桥接
 
 AndroidX `WebViewCompat.addWebMessageListener` 仅向本地游戏主页面提供 `window.RequestBridge`。桥接只接受来自 `https://appassets.androidplatform.net` 精确来源的主框架消息，不接受子框架消息。
