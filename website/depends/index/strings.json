@@ -238,5 +238,113 @@
 		"fr": "Lien du jeu",
 		"es": "Enlace del juego",
 		"pt-br": "Link do jogo"
+	},
+	"localizationProgress": {
+		"zh-hans": "本地化进度",
+		"zh-hant": "本地化進度",
+		"en": "Localization Progress",
+		"ja": "ローカライズ進捗",
+		"ko": "현지화 진행률",
+		"ru": "Прогресс перевода",
+		"de": "Lokalisierungsfortschritt",
+		"fr": "Progression de la traduction",
+		"es": "Progreso de localización",
+		"pt-br": "Progresso de localização"
+	},
+	"localizationLoading": {
+		"zh-hans": "正在加载翻译数据…",
+		"zh-hant": "正在載入翻譯資料…",
+		"en": "Loading translation data…",
+		"ja": "翻訳データを読み込み中…",
+		"ko": "번역 데이터를 불러오는 중…",
+		"ru": "Загрузка данных переводов…",
+		"de": "Übersetzungsdaten werden geladen…",
+		"fr": "Chargement des données de traduction…",
+		"es": "Cargando datos de traducción…",
+		"pt-br": "Carregando dados de tradução…"
+	},
+	"localizationError": {
+		"zh-hans": "无法加载 texts.xml，请检查文件是否存在。",
+		"zh-hant": "無法載入 texts.xml，請檢查檔案是否存在。",
+		"en": "Failed to load texts.xml; please check that the file exists.",
+		"ja": "texts.xml を読み込めませんでした。ファイルの存在を確認してください。",
+		"ko": "texts.xml을 불러올 수 없습니다. 파일이 존재하는지 확인하세요.",
+		"ru": "Не удалось загрузить texts.xml; проверьте, существует ли файл.",
+		"de": "texts.xml konnte nicht geladen werden; bitte prüfen Sie, ob die Datei existiert.",
+		"fr": "Échec du chargement de texts.xml ; vérifiez que le fichier existe.",
+		"es": "No se pudo cargar texts.xml; compruebe que el archivo exista.",
+		"pt-br": "Falha ao carregar texts.xml; verifique se o arquivo existe."
+	},
+	"localizationClose": {
+		"zh-hans": "关闭",
+		"zh-hant": "關閉",
+		"en": "Close",
+		"ja": "閉じる",
+		"ko": "닫기",
+		"ru": "Закрыть",
+		"de": "Schließen",
+		"fr": "Fermer",
+		"es": "Cerrar",
+		"pt-br": "Fechar"
+	},
+	"localizationNote": {
+		"zh-hans": "覆盖率 = 已翻译条目 / 条目总数；AI参与度 = 使用 API（AI）的正文译文数 / 已翻译的正文条目数；日语为原文语言，不计入统计。",
+		"zh-hant": "覆蓋率 = 已翻譯條目 / 條目總數；AI參與度 = 使用 API（AI）的正文譯文數 / 已翻譯的正文條目數；日語為原文語言，不計入統計。",
+		"en": "Coverage = translated entries / total entries; AI Share = API (AI) translated text entries / translated text entries; Japanese is the source language and is excluded.",
+		"ja": "カバー率 = 翻訳済み項目 / 項目総数。AI参加率 = API（AI）による本文訳数 / 翻訳済みの本文項目数。日本語は原文言語のため統計対象外です。",
+		"ko": "적용률 = 번역된 항목 / 전체 항목. AI 참여도 = API(AI)로 번역된 본문 항목 / 번역된 본문 항목. 일본어는 원문 언어이므로 통계에서 제외됩니다.",
+		"ru": "Покрытие = переведённые записи / все записи; Доля ИИ = записи, переведённые через API (ИИ) / переведённые текстовые записи; японский является исходным языком и не учитывается.",
+		"de": "Abdeckung = übersetzte Einträge / Gesamtzahl; KI-Anteil = über API (KI) übersetzte Texteinträge / übersetzte Texteinträge; Japanisch ist die Ausgangssprache und wird nicht gezählt.",
+		"fr": "Couverture = entrées traduites / nombre total ; Part d'IA = entrées traduites via l'API (IA) / entrées de texte traduites ; le japonais est la langue source et n'est pas compté.",
+		"es": "Cobertura = entradas traducidas / total; Participación de IA = entradas traducidas mediante API (IA) / entradas de texto traducidas; el japonés es el idioma original y no se cuenta.",
+		"pt-br": "Cobertura = entradas traduzidas / total; Participação de IA = entradas traduzidas via API (IA) / entradas de texto traduzidas; o japonês é o idioma original e não é contado."
+	},
+	"colLanguage": {
+		"zh-hans": "语言",
+		"zh-hant": "語言",
+		"en": "Language",
+		"ja": "言語",
+		"ko": "언어",
+		"ru": "Язык",
+		"de": "Sprache",
+		"fr": "Langue",
+		"es": "Idioma",
+		"pt-br": "Idioma"
+	},
+	"colText": {
+		"zh-hans": "正文",
+		"zh-hant": "正文",
+		"en": "Text",
+		"ja": "本文",
+		"ko": "본문",
+		"ru": "Текст",
+		"de": "Text",
+		"fr": "Texte",
+		"es": "Texto",
+		"pt-br": "Texto"
+	},
+	"colTextAi": {
+		"zh-hans": "AI参与度",
+		"zh-hant": "AI參與度",
+		"en": "AI Share",
+		"ja": "AI参加率",
+		"ko": "AI 참여도",
+		"ru": "Доля ИИ",
+		"de": "KI-Anteil",
+		"fr": "Part d'IA",
+		"es": "Participación de IA",
+		"pt-br": "Participação de IA"
+	},
+	"colTotal": {
+		"zh-hans": "总计",
+		"zh-hant": "總計",
+		"en": "Total",
+		"ja": "合計",
+		"ko": "합계",
+		"ru": "Всего",
+		"de": "Gesamt",
+		"fr": "Total",
+		"es": "Total",
+		"pt-br": "Total"
 	}
 }

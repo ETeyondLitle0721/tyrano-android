@@ -27,6 +27,11 @@ const htmlLang = {
 const UI_TEXTS = {};
 const COMPACT_LABELS = {};
 
+const TEXT_XML_NS = "urn:tyrano-android:translations:1";
+const LOCALIZATION_LANGS = LANGUAGES.filter(([code]) => code !== "ja").map(([code]) => code);
+let localizationStatsPromise = null;
+let localizationModalOpen = false;
+
 async function loadUiStrings() {
     const response = await fetch("./depends/index/strings.json");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -227,11 +232,16 @@ cover.addEventListener("error", () => {
 const startButton = document.getElementById("start");
 const alwaysButton = document.getElementById("always-this-way");
 const manageButton = document.getElementById("manage-saves");
+const localizationButton = document.getElementById("localization-progress");
+const localizationModal = document.getElementById("localization-modal");
+const localizationModalTitle = document.getElementById("localization-modal-title");
+const localizationModalClose = document.getElementById("localization-modal-close");
+const localizationModalBody = document.getElementById("localization-modal-body");
 
 function applyUiLanguage(lang) {
     const ui = getUiText(lang);
     if (!ui) return;
-    document.documentElement.lang = htmlLang;
+    document.documentElement.lang = htmlLang[lang];
     document.getElementById("page-title").textContent = ui.pageTitle;
     document.getElementById("notice-text").textContent = ui.noticeText;
     document.getElementById("notice-project-label").textContent = ui.projectLabel;
@@ -250,6 +260,10 @@ function applyUiLanguage(lang) {
     startButton.textContent = ui.startButton;
     alwaysButton.textContent = shouldOfferDisableAutoLaunch ? ui.neverButton : ui.alwaysButton;
     manageButton.textContent = ui.manageSaves;
+    localizationButton.textContent = ui.localizationProgress ?? "";
+    localizationModalTitle.textContent = ui.localizationProgress ?? "";
+    localizationModalClose.setAttribute("aria-label", ui.localizationClose ?? "关闭");
+    if (localizationModalOpen) renderLocalizationTable();
 }
 
 function selectLanguage(lang, persist = true) {
@@ -319,6 +333,113 @@ alwaysButton.addEventListener("click", async () => {
 manageButton.addEventListener("click", () => {
     setButtonsDisabled(true);
     location.href = "./manager.html";
+});
+
+function loadLocalizationStats() {
+    if (localizationStatsPromise) return localizationStatsPromise;
+    localizationStatsPromise = (async () => {
+        const response = await fetch("./res/texts.xml");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const xmlText = await response.text();
+        const doc = new DOMParser().parseFromString(xmlText, "application/xml");
+        if (doc.getElementsByTagName("parsererror").length > 0) {
+            throw new Error("texts.xml parse error");
+        }
+
+        const stats = {};
+        for (const code of LOCALIZATION_LANGS) {
+            stats[code] = { text: 0, textAi: 0, tag: 0, image: 0, textTotal: 0, tagTotal: 0, imageTotal: 0 };
+        }
+        const nsElements = (parent, name) => parent.getElementsByTagNameNS(TEXT_XML_NS, name);
+        const addEntry = (entry, category) => {
+            const translations = nsElements(entry, "translations")[0];
+            if (!translations) return;
+            const translatedLangs = new Map();
+            for (const node of nsElements(translations, "translation")) {
+                if ((node.textContent || "").trim()) {
+                    translatedLangs.set((node.getAttribute("lang") || "").toLowerCase(), (node.getAttribute("source") || "").toLowerCase());
+                }
+            }
+            for (const code of LOCALIZATION_LANGS) {
+                stats[code][`${category}Total`]++;
+                if (translatedLangs.has(code)) {
+                    stats[code][category]++;
+                    if (category === "text" && translatedLangs.get(code) === "api") stats[code].textAi++;
+                }
+            }
+        };
+
+        for (const entry of nsElements(doc, "textEntry")) addEntry(entry, "text");
+        for (const entry of nsElements(doc, "tagEntry")) addEntry(entry, "tag");
+        for (const entry of nsElements(doc, "imageEntry")) addEntry(entry, "image");
+        return stats;
+    })();
+    return localizationStatsPromise;
+}
+
+function renderLocalizationTable() {
+    const ui = getUiText(selectedLang);
+    if (!ui) return;
+    const loading = ui.localizationLoading ?? "";
+    localizationModalBody.innerHTML = `<p class="localization-status">${escapeHtml(loading)}</p>`;
+
+    loadLocalizationStats().then((stats) => {
+        const uiNow = getUiText(selectedLang);
+        if (!uiNow) return;
+        const headers = ["language", "text", "textAi", "total"].map((key) => {
+            const label = key === "language" ? uiNow.colLanguage
+                : key === "text" ? uiNow.colText
+                : key === "textAi" ? uiNow.colTextAi
+                : uiNow.colTotal;
+            return `<th>${escapeHtml(label ?? "")}</th>`;
+        }).join("");
+
+        const coverageCell = (done, total) => {
+            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+            return `<td><span class="coverage-fraction">${done}/${total}</span> ${pct}%</td>`;
+        };
+        const rows = LANGUAGES.filter(([code]) => code !== "ja").map(([code, label]) => {
+            const s = stats[code];
+            const totalDone = s.text + s.tag + s.image;
+            const totalAll = s.textTotal + s.tagTotal + s.imageTotal;
+            const totalPct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
+            const cells = [
+                coverageCell(s.text, s.textTotal),
+                coverageCell(s.textAi, s.text),
+                `<td><strong><span class="coverage-fraction">${totalDone}/${totalAll}</span> ${totalPct}%</strong></td>`
+            ].join("");
+            const activeClass = code === selectedLang ? ' class="selected-language"' : "";
+            return `<tr${activeClass}><th scope="row">${escapeHtml(label)}</th>${cells}</tr>`;
+        }).join("");
+
+        const table = `<table class="localization-table"><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+        const note = uiNow.localizationNote ? `<p class="localization-note">${escapeHtml(uiNow.localizationNote)}</p>` : "";
+        localizationModalBody.innerHTML = table + note;
+    }).catch((error) => {
+        console.error("无法加载 texts.xml：", error);
+        const uiNow = getUiText(selectedLang);
+        const message = uiNow?.localizationError ?? "Failed to load texts.xml";
+        localizationModalBody.innerHTML = `<p class="localization-status localization-error">${escapeHtml(message)}</p>`;
+    });
+}
+
+function closeLocalizationModal() {
+    localizationModalOpen = false;
+    localizationModal.hidden = true;
+}
+
+localizationButton.addEventListener("click", () => {
+    localizationModalOpen = true;
+    localizationModal.hidden = false;
+    renderLocalizationTable();
+});
+
+localizationModalClose.addEventListener("click", closeLocalizationModal);
+localizationModal.addEventListener("click", (event) => {
+    if (event.target === localizationModal) closeLocalizationModal();
+});
+document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && localizationModalOpen) closeLocalizationModal();
 });
 
 async function initLauncher() {

@@ -54,9 +54,22 @@
         <div class="actions">
             <button class="start" id="start">确认选择并开始游戏</button>
             <button type="button" class="always-this-way" id="always-this-way">之后都这样</button>
+        </div>
+        <div class="actions secondary-actions">
             <button type="button" class="manage-saves" id="manage-saves">存档管理</button>
+            <button type="button" class="localization-progress" id="localization-progress">本地化进度</button>
         </div>
     </main>
+
+    <div class="modal-backdrop" id="localization-modal" hidden>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="localization-modal-title">
+            <div class="modal-header">
+                <h3 id="localization-modal-title"></h3>
+                <button type="button" class="modal-close" id="localization-modal-close" aria-label="关闭">×</button>
+            </div>
+            <div class="modal-body" id="localization-modal-body"></div>
+        </div>
+    </div>
 
     <script src="./depends/index/script.js"></script>
 
