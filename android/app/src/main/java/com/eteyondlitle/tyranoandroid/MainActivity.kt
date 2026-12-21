@@ -44,6 +44,8 @@ class MainActivity : Activity() {
 
     private lateinit var requestBridgeController: RequestBridgeController
     private lateinit var fileBridgeController: FileBridgeController
+    private var defaultStatusBarColor: Int = Color.TRANSPARENT
+    private var defaultNavigationBarColor: Int = Color.TRANSPARENT
 
     private val assetLoader: WebViewAssetLoader by lazy {
         WebViewAssetLoader.Builder()
@@ -54,8 +56,9 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        defaultStatusBarColor = window.statusBarColor
+        defaultNavigationBarColor = window.navigationBarColor
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
 
         requestBridgeController = RequestBridgeController(
             LocalPostBridgeServer(getString(R.string.external_post_submitting_message))
@@ -81,7 +84,7 @@ class MainActivity : Activity() {
             )
         )
         setContentView(container)
-        hideSystemBars()
+        applySystemBars(currentPageUrl)
 
         if (hasBundledGame()) {
             loadGamePage()
@@ -102,7 +105,7 @@ class MainActivity : Activity() {
             onPageFinished = { url ->
                 currentPageUrl = url
                 applyPageOrientation(url)
-                hideSystemBars()
+                applySystemBars(url)
             },
             onRendererGone = { oldWebView, detail ->
                 Log.e(TAG, "WebView renderer exited (crashed=${detail.didCrash()})")
@@ -162,6 +165,7 @@ class MainActivity : Activity() {
         lastBackPressTime = 0L
         currentPageUrl = PagePolicy.LAUNCHER_RETURN_URL
         applyPageOrientation(PagePolicy.LAUNCHER_RETURN_URL)
+        applySystemBars(PagePolicy.LAUNCHER_RETURN_URL)
         webView.loadUrl(PagePolicy.LAUNCHER_RETURN_URL)
     }
 
@@ -305,6 +309,7 @@ class MainActivity : Activity() {
                 ViewGroup.LayoutParams.MATCH_PARENT
             )
         )
+        applySystemBars(restoreUrl)
         webView.loadUrl(restoreUrl)
     }
 
@@ -315,31 +320,43 @@ class MainActivity : Activity() {
         customViewCallback?.onCustomViewHidden()
         customViewCallback = null
         webView.visibility = View.VISIBLE
-        hideSystemBars()
+        applySystemBars(currentWebViewUrl())
     }
 
-    private fun hideSystemBars() {
+    private fun applySystemBars(url: String?) {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
-        // Let Android reveal the bars transiently when the user swipes from a screen edge.
-        controller.systemBarsBehavior =
-            WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        controller.hide(WindowInsetsCompat.Type.systemBars())
+        if (PagePolicy.isGamePage(url)) {
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            window.statusBarColor = Color.TRANSPARENT
+            window.navigationBarColor = Color.TRANSPARENT
+            // Let Android reveal the bars transiently when the user swipes from a screen edge.
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+            controller.hide(WindowInsetsCompat.Type.systemBars())
+        } else {
+            WindowCompat.setDecorFitsSystemWindows(window, true)
+            window.statusBarColor = defaultStatusBarColor
+            window.navigationBarColor = defaultNavigationBarColor
+            controller.systemBarsBehavior =
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_BARS_BY_SWIPE
+            controller.show(WindowInsetsCompat.Type.systemBars())
+        }
     }
 
     override fun onResume() {
         super.onResume()
         applyPageOrientation(currentWebViewUrl())
-        hideSystemBars()
+        applySystemBars(currentWebViewUrl())
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
-        hideSystemBars()
+        applySystemBars(currentWebViewUrl())
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {
         super.onWindowFocusChanged(hasFocus)
-        if (hasFocus) hideSystemBars()
+        if (hasFocus) applySystemBars(currentWebViewUrl())
     }
 
     @Deprecated("Deprecated in Android API; kept for compatibility with the platform back button")
@@ -406,7 +423,7 @@ class MainActivity : Activity() {
                 Gravity.CENTER
             )
         )
-        hideSystemBars()
+        applySystemBars(currentWebViewUrl())
     }
 
     override fun onDestroy() {
