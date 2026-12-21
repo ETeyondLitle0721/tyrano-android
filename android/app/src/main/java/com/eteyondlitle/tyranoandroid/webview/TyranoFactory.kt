@@ -29,8 +29,8 @@ internal class TyranoFactory(
     private val callbacks: Callbacks
 ) {
     internal data class Callbacks(
-        val onPostBridgeMessage: (String) -> Unit,
-        val onFileBridgeMessage: (String, JavaScriptReplyProxy) -> Unit,
+        val onPostBridgeMessage: (String?) -> Unit,
+        val onFileBridgeMessage: (String?, JavaScriptReplyProxy) -> Unit,
         val isTrustedAssetOrigin: (Uri) -> Boolean,
         val isTrustedAssetUrl: (Uri) -> Boolean,
         val onExternalNavigation: (Uri) -> Unit,
