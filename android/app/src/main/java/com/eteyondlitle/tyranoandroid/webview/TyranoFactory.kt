@@ -211,7 +211,7 @@ internal class TyranoFactory(
 
     private companion object {
         const val TAG = "TyranoAndroid"
-        const val WEB_TAG = "TyranoWeb"
+        const val WEB_TAG = "TyranoWebView"
         const val POST_BRIDGE_JS_OBJECT = "RequestBridge"
         const val FILE_BRIDGE_JS_OBJECT = "FileBridge"
     }
