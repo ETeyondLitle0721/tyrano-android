@@ -429,6 +429,17 @@ header p {
     color: var(--accent);
 }
 
+.localization-table tbody tr.source-language,
+.localization-table tbody tr.source-language:nth-child(even) {
+    background: var(--accent-soft);
+    font-weight: 600;
+}
+
+.localization-table tbody tr.source-language th,
+.localization-table tbody tr.source-language td {
+    border-top: 1px solid var(--accent);
+}
+
 .coverage-fraction {
     color: var(--muted);
 }

@@ -396,25 +396,29 @@ function renderLocalizationTable() {
             return `<th>${escapeHtml(label ?? "")}</th>`;
         }).join("");
 
+        const formatPct = (done, total) => (total > 0 ? ((done / total) * 100).toFixed(2) : "0.00");
         const coverageCell = (done, total) => {
-            const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-            return `<td><span class="coverage-fraction">${done}/${total}</span> <span class="coverage-pct" data-coverage-toggle>${pct}%</span></td>`;
+            const diff = total - done;
+            return `<td><span class="coverage-fraction">${diff}</span> <span class="coverage-pct" data-coverage-toggle>${formatPct(done, total)}%</span></td>`;
         };
         const rows = LANGUAGES.filter(([code]) => code !== "ja").map(([code, label]) => {
             const s = stats[code];
             const totalDone = s.text + s.tag + s.image;
             const totalAll = s.textTotal + s.tagTotal + s.imageTotal;
-            const totalPct = totalAll > 0 ? Math.round((totalDone / totalAll) * 100) : 0;
             const cells = [
                 coverageCell(s.text, s.textTotal),
                 coverageCell(s.textAi, s.text),
-                `<td><strong><span class="coverage-fraction">${totalDone}/${totalAll}</span> <span class="coverage-pct" data-coverage-toggle>${totalPct}%</span></strong></td>`
+                `<td><strong><span class="coverage-fraction">${totalAll - totalDone}</span> <span class="coverage-pct" data-coverage-toggle>${formatPct(totalDone, totalAll)}%</span></strong></td>`
             ].join("");
             const activeClass = code === selectedLang ? ' class="selected-language"' : "";
             return `<tr${activeClass}><th scope="row">${escapeHtml(label)}</th>${cells}</tr>`;
         }).join("");
 
-        const table = `<table class="localization-table"><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+        const jaLabel = LANGUAGES.find(([code]) => code === "ja")?.[1] ?? "日本語";
+        const jaTextTotal = stats[LOCALIZATION_LANGS[0]]?.textTotal ?? 0;
+        const jaRow = `<tr class="source-language"><th scope="row">${escapeHtml(jaLabel)}</th><td>${jaTextTotal}</td><td>---</td><td><strong>100.00%</strong></td></tr>`;
+
+        const table = `<table class="localization-table"><thead><tr>${headers}</tr></thead><tbody>${rows}${jaRow}</tbody></table>`;
         const hint = uiNow.localizationDetailHint ? `<p class="localization-hint">${escapeHtml(uiNow.localizationDetailHint)}</p>` : "";
         const note = uiNow.localizationNote ? `<p class="localization-note">${escapeHtml(uiNow.localizationNote)}</p>` : "";
         localizationModalBody.innerHTML = table + hint + note;

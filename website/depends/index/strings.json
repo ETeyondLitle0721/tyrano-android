@@ -300,16 +300,16 @@
 		"pt-br": "Cobertura = entradas traduzidas / total; Participação de IA = entradas traduzidas via API (IA) / entradas de texto traduzidas; o japonês é o idioma original e não é contado."
 	},
 	"localizationDetailHint": {
-		"zh-hans": "提示：点击任意百分数可切换显示/隐藏详细占比（已译/总数）。",
-		"zh-hant": "提示：點擊任意百分數可切換顯示/隱藏詳細占比（已譯/總數）。",
-		"en": "Tip: Click any percentage to show/hide the detailed ratio (translated/total).",
-		"ja": "ヒント：いずれかのパーセンテージをクリックすると、詳細な割合（翻訳済み/総数）の表示/非表示を切り替えられます。",
-		"ko": "팁: 백분율을 클릭하면 상세 비율(번역됨/전체)을 표시/숨길 수 있습니다.",
-		"ru": "Подсказка: нажмите на любой процент, чтобы показать/скрыть подробное соотношение (переведено/всего).",
-		"de": "Tipp: Klicken Sie auf einen beliebigen Prozentsatz, um das detaillierte Verhältnis (übersetzt/gesamt) ein- oder auszublenden.",
-		"fr": "Astuce : cliquez sur un pourcentage pour afficher/masquer le ratio détaillé (traduit/total).",
-		"es": "Consejo: haga clic en cualquier porcentaje para mostrar/ocultar la proporción detallada (traducido/total).",
-		"pt-br": "Dica: clique em qualquer porcentagem para mostrar/ocultar a proporção detalhada (traduzido/total)."
+		"zh-hans": "提示：点击任意百分数可切换显示/隐藏距总数的差值（未翻译条目数）。",
+		"zh-hant": "提示：點擊任意百分數可切換顯示/隱藏距總數的差值（未翻譯條目數）。",
+		"en": "Tip: Click any percentage to show/hide the difference from the total (untranslated entries).",
+		"ja": "ヒント：いずれかのパーセンテージをクリックすると、総数との差（未翻訳項目数）の表示/非表示を切り替えられます。",
+		"ko": "팁: 백분율을 클릭하면 총수와의 차이(미번역 항목 수)를 표시/숨길 수 있습니다.",
+		"ru": "Подсказка: нажмите на любой процент, чтобы показать/скрыть разницу до общего числа (непереведённые записи).",
+		"de": "Tipp: Klicken Sie auf einen beliebigen Prozentsatz, um die Differenz zur Gesamtzahl (unübersetzte Einträge) ein- oder auszublenden.",
+		"fr": "Astuce : cliquez sur un pourcentage pour afficher/masquer la différence jusqu'au total (entrées non traduites).",
+		"es": "Consejo: haga clic en cualquier porcentaje para mostrar/ocultar la diferencia hasta el total (entradas sin traducir).",
+		"pt-br": "Dica: clique em qualquer porcentagem para mostrar/ocultar a diferença até o total (entradas não traduzidas)."
 	},
 	"colLanguage": {
 		"zh-hans": "语言",
