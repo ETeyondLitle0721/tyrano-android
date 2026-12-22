@@ -288,28 +288,28 @@
 		"pt-br": "Fechar"
 	},
 	"localizationNote": {
-		"zh-hans": "覆盖率 = 已翻译条目 / 条目总数；AI参与度 = 使用 API（AI）的正文译文数 / 已翻译的正文条目数；日语为原文语言，不计入统计。",
-		"zh-hant": "覆蓋率 = 已翻譯條目 / 條目總數；AI參與度 = 使用 API（AI）的正文譯文數 / 已翻譯的正文條目數；日語為原文語言，不計入統計。",
-		"en": "Coverage = translated entries / total entries; AI Share = API (AI) translated text entries / translated text entries; Japanese is the source language and is excluded.",
-		"ja": "カバー率 = 翻訳済み項目 / 項目総数。AI参加率 = API（AI）による本文訳数 / 翻訳済みの本文項目数。日本語は原文言語のため統計対象外です。",
-		"ko": "적용률 = 번역된 항목 / 전체 항목. AI 참여도 = API(AI)로 번역된 본문 항목 / 번역된 본문 항목. 일본어는 원문 언어이므로 통계에서 제외됩니다.",
-		"ru": "Покрытие = переведённые записи / все записи; Доля ИИ = записи, переведённые через API (ИИ) / переведённые текстовые записи; японский является исходным языком и не учитывается.",
-		"de": "Abdeckung = übersetzte Einträge / Gesamtzahl; KI-Anteil = über API (KI) übersetzte Texteinträge / übersetzte Texteinträge; Japanisch ist die Ausgangssprache und wird nicht gezählt.",
-		"fr": "Couverture = entrées traduites / nombre total ; Part d'IA = entrées traduites via l'API (IA) / entrées de texte traduites ; le japonais est la langue source et n'est pas compté.",
-		"es": "Cobertura = entradas traducidas / total; Participación de IA = entradas traducidas mediante API (IA) / entradas de texto traducidas; el japonés es el idioma original y no se cuenta.",
-		"pt-br": "Cobertura = entradas traduzidas / total; Participação de IA = entradas traduzidas via API (IA) / entradas de texto traduzidas; o japonês é o idioma original e não é contado."
+		"zh-hans": "占比 = 已翻译条目 / 条目总数；AI参与度 = 使用 API（AI）的译文数 / 已翻译的条目数。",
+		"zh-hant": "佔比 = 已翻譯條目 / 條目總數；AI參與度 = 使用 API（AI）的譯文數 / 已翻譯的條目數。",
+		"en": "Share = translated entries / total entries; AI Share = API (AI) translated entries / translated entries.",
+		"ja": "割合 = 翻訳済み項目 / 項目総数。AI参加率 = API（AI）による訳数 / 翻訳済みの項目数。",
+		"ko": "비율 = 번역된 항목 / 전체 항목. AI 참여도 = API(AI)로 번역된 항목 / 번역된 항목.",
+		"ru": "Доля = переведённые записи / все записи; Доля ИИ = записи, переведённые через API (ИИ) / переведённые записи.",
+		"de": "Anteil = übersetzte Einträge / Gesamtzahl; KI-Anteil = über API (KI) übersetzte Einträge / übersetzte Einträge.",
+		"fr": "Part = entrées traduites / nombre total ; Part d'IA = entrées traduites via l'API (IA) / entrées traduites.",
+		"es": "Proporción = entradas traducidas / total; Participación de IA = entradas traducidas mediante API (IA) / entradas traducidas.",
+		"pt-br": "Proporção = entradas traduzidas / total; Participação de IA = entradas traduzidas via API (IA) / entradas traduzidas."
 	},
 	"localizationDetailHint": {
-		"zh-hans": "提示：点击任意百分数可切换显示/隐藏距总数的差值（未翻译条目数）。",
-		"zh-hant": "提示：點擊任意百分數可切換顯示/隱藏距總數的差值（未翻譯條目數）。",
-		"en": "Tip: Click any percentage to show/hide the difference from the total (untranslated entries).",
-		"ja": "ヒント：いずれかのパーセンテージをクリックすると、総数との差（未翻訳項目数）の表示/非表示を切り替えられます。",
-		"ko": "팁: 백분율을 클릭하면 총수와의 차이(미번역 항목 수)를 표시/숨길 수 있습니다.",
-		"ru": "Подсказка: нажмите на любой процент, чтобы показать/скрыть разницу до общего числа (непереведённые записи).",
-		"de": "Tipp: Klicken Sie auf einen beliebigen Prozentsatz, um die Differenz zur Gesamtzahl (unübersetzte Einträge) ein- oder auszublenden.",
-		"fr": "Astuce : cliquez sur un pourcentage pour afficher/masquer la différence jusqu'au total (entrées non traduites).",
-		"es": "Consejo: haga clic en cualquier porcentaje para mostrar/ocultar la diferencia hasta el total (entradas sin traducir).",
-		"pt-br": "Dica: clique em qualquer porcentagem para mostrar/ocultar a diferença até o total (entradas não traduzidas)."
+		"zh-hans": "提示：点击 AI参与度的百分数可切换显示/隐藏差值。",
+		"zh-hant": "提示：點擊 AI參與度的百分數可切換顯示/隱藏差值。",
+		"en": "Tip: Click the AI Share percentage to show/hide the difference.",
+		"ja": "ヒント：AI参加率のパーセンテージをクリックすると、差の表示/非表示を切り替えられます。",
+		"ko": "팁: AI 참여도의 백분율을 클릭하면 차이를 표시/숨길 수 있습니다.",
+		"ru": "Подсказка: нажмите на процент в столбце «Доля ИИ», чтобы показать/скрыть разницу.",
+		"de": "Tipp: Klicken Sie auf den Prozentsatz in der Spalte „KI-Anteil“, um die Differenz ein- oder auszublenden.",
+		"fr": "Astuce : cliquez sur le pourcentage de la colonne « Part d'IA » pour afficher/masquer la différence.",
+		"es": "Consejo: haga clic en el porcentaje de la columna «Participación de IA» para mostrar/ocultar la diferencia.",
+		"pt-br": "Dica: clique na porcentagem da coluna «Participação de IA» para mostrar/ocultar a diferença."
 	},
 	"colLanguage": {
 		"zh-hans": "语言",
@@ -324,9 +324,33 @@
 		"pt-br": "Idioma"
 	},
 	"colText": {
+		"zh-hans": "文本",
+		"zh-hant": "文字",
+		"en": "Text",
+		"ja": "テキスト",
+		"ko": "텍스트",
+		"ru": "Текст",
+		"de": "Text",
+		"fr": "Texte",
+		"es": "Texto",
+		"pt-br": "Texto"
+	},
+	"targetAll": {
+		"zh-hans": "全部",
+		"zh-hant": "全部",
+		"en": "All",
+		"ja": "すべて",
+		"ko": "전체",
+		"ru": "Все",
+		"de": "Alle",
+		"fr": "Tout",
+		"es": "Todo",
+		"pt-br": "Tudo"
+	},
+	"targetText": {
 		"zh-hans": "正文",
 		"zh-hant": "正文",
-		"en": "Text",
+		"en": "Dialogue",
 		"ja": "本文",
 		"ko": "본문",
 		"ru": "Текст",
@@ -334,6 +358,42 @@
 		"fr": "Texte",
 		"es": "Texto",
 		"pt-br": "Texto"
+	},
+	"targetTag": {
+		"zh-hans": "标签",
+		"zh-hant": "標籤",
+		"en": "Tags",
+		"ja": "タグ",
+		"ko": "태그",
+		"ru": "Теги",
+		"de": "Tags",
+		"fr": "Balises",
+		"es": "Etiquetas",
+		"pt-br": "Etiquetas"
+	},
+	"targetImage": {
+		"zh-hans": "图片",
+		"zh-hant": "圖片",
+		"en": "Images",
+		"ja": "画像",
+		"ko": "이미지",
+		"ru": "Изображения",
+		"de": "Bilder",
+		"fr": "Images",
+		"es": "Imágenes",
+		"pt-br": "Imagens"
+	},
+	"targetChara": {
+		"zh-hans": "角色",
+		"zh-hant": "角色",
+		"en": "Characters",
+		"ja": "キャラ",
+		"ko": "캐릭터",
+		"ru": "Персонажи",
+		"de": "Charaktere",
+		"fr": "Personnages",
+		"es": "Personajes",
+		"pt-br": "Personagens"
 	},
 	"colTextAi": {
 		"zh-hans": "AI参与度",
@@ -348,15 +408,27 @@
 		"pt-br": "Participação de IA"
 	},
 	"colTotal": {
-		"zh-hans": "总计",
-		"zh-hant": "總計",
-		"en": "Total",
-		"ja": "合計",
-		"ko": "합계",
-		"ru": "Всего",
-		"de": "Gesamt",
-		"fr": "Total",
-		"es": "Total",
-		"pt-br": "Total"
+		"zh-hans": "占比",
+		"zh-hant": "佔比",
+		"en": "Share",
+		"ja": "割合",
+		"ko": "비율",
+		"ru": "Доля",
+		"de": "Anteil",
+		"fr": "Part",
+		"es": "Proporción",
+		"pt-br": "Proporção"
+	},
+	"localizationTargetLabel": {
+		"zh-hans": "统计目标",
+		"zh-hant": "統計目標",
+		"en": "Statistics Target",
+		"ja": "統計対象",
+		"ko": "통계 대상",
+		"ru": "Цель статистики",
+		"de": "Statistikziel",
+		"fr": "Cible de statistique",
+		"es": "Objetivo de estadística",
+		"pt-br": "Alvo da estatística"
 	}
 }

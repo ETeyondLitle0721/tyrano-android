@@ -463,3 +463,41 @@ header p {
     line-height: 1.6;
     margin: 10px 0 12px;
 }
+
+.localization-targets {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 14px;
+}
+
+.localization-target-label {
+    margin-right: 4px;
+    color: var(--muted);
+    font-size: 13px;
+}
+
+.target-btn {
+    padding: 6px 14px;
+    border: 1px solid var(--panel-border);
+    border-radius: 8px;
+    font: inherit;
+    font-size: 13px;
+    color: var(--text);
+    background: transparent;
+    cursor: pointer;
+    transition: background .15s, border-color .15s, color .15s;
+}
+
+.target-btn:hover {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+}
+
+.target-btn.active {
+    border-color: var(--accent);
+    color: #1a1418;
+    background: var(--accent);
+    font-weight: 600;
+}

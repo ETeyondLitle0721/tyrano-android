@@ -29,8 +29,10 @@ const COMPACT_LABELS = {};
 
 const TEXT_XML_NS = "urn:tyrano-android:translations:1";
 const LOCALIZATION_LANGS = LANGUAGES.filter(([code]) => code !== "ja").map(([code]) => code);
+const LOCALIZATION_TARGETS = ["all", "text", "tag", "image", "chara"];
 let localizationStatsPromise = null;
 let localizationModalOpen = false;
+let localizationTarget = "text";
 let savedScrollY = 0;
 
 async function loadUiStrings() {
@@ -350,7 +352,12 @@ function loadLocalizationStats() {
 
         const stats = {};
         for (const code of LOCALIZATION_LANGS) {
-            stats[code] = { text: 0, textAi: 0, tag: 0, image: 0, textTotal: 0, tagTotal: 0, imageTotal: 0 };
+            stats[code] = {
+                text: 0, textAi: 0, textTotal: 0,
+                tag: 0, tagAi: 0, tagTotal: 0,
+                image: 0, imageAi: 0, imageTotal: 0,
+                chara: 0, charaAi: 0, charaTotal: 0
+            };
         }
         const nsElements = (parent, name) => parent.getElementsByTagNameNS(TEXT_XML_NS, name);
         const addEntry = (entry, category) => {
@@ -366,7 +373,7 @@ function loadLocalizationStats() {
                 stats[code][`${category}Total`]++;
                 if (translatedLangs.has(code)) {
                     stats[code][category]++;
-                    if (category === "text" && translatedLangs.get(code) === "api") stats[code].textAi++;
+                    if (translatedLangs.get(code) === "api") stats[code][`${category}Ai`]++;
                 }
             }
         };
@@ -374,9 +381,68 @@ function loadLocalizationStats() {
         for (const entry of nsElements(doc, "textEntry")) addEntry(entry, "text");
         for (const entry of nsElements(doc, "tagEntry")) addEntry(entry, "tag");
         for (const entry of nsElements(doc, "imageEntry")) addEntry(entry, "image");
+        for (const entry of nsElements(doc, "charaEntry")) addEntry(entry, "chara");
         return stats;
     })();
     return localizationStatsPromise;
+}
+
+function paintLocalizationTable(stats) {
+    const uiNow = getUiText(selectedLang);
+    if (!uiNow) return;
+
+    const formatNumber = (value) => value.toLocaleString(selectedLang);
+    const formatPct = (done, total) => {
+        const ratio = total > 0 ? done / total : 0;
+        return `${(ratio * 100).toLocaleString(selectedLang, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}%`;
+    };
+
+    const targetLabels = {
+        all: uiNow.targetAll,
+        text: uiNow.targetText, tag: uiNow.targetTag,
+        image: uiNow.targetImage, chara: uiNow.targetChara
+    };
+    const targetBar = `<div class="localization-targets"><span class="localization-target-label">${escapeHtml(uiNow.localizationTargetLabel ?? "")}</span>${LOCALIZATION_TARGETS.map((target) => {
+        const active = target === localizationTarget ? " active" : "";
+        return `<button type="button" class="target-btn${active}" data-target="${target}">${escapeHtml(targetLabels[target] ?? target)}</button>`;
+    }).join("")}</div>`;
+
+    const headers = ["language", "text", "textAi", "total"].map((key) => {
+        const label = key === "language" ? uiNow.colLanguage
+            : key === "text" ? uiNow.colText
+            : key === "textAi" ? uiNow.colTextAi
+            : uiNow.colTotal;
+        return `<th>${escapeHtml(label ?? "")}</th>`;
+    }).join("");
+
+    const categoryCodes = ["text", "tag", "image", "chara"];
+    const targetValues = (s, suffix) => localizationTarget === "all"
+        ? categoryCodes.reduce((sum, code) => sum + s[`${code}${suffix}`], 0)
+        : s[`${localizationTarget}${suffix}`];
+
+    const rows = LANGUAGES.filter(([code]) => code !== "ja").map(([code, label]) => {
+        const s = stats[code];
+        const targetTotal = targetValues(s, "Total");
+        const targetDone = targetValues(s, "");
+        const targetAi = targetValues(s, "Ai");
+        const cells = [
+            `<td>${formatNumber(targetTotal - targetDone)}</td>`,
+            `<td><span class="coverage-fraction">${formatNumber(targetDone - targetAi)}</span> <span class="coverage-pct" data-coverage-toggle>${formatPct(targetAi, targetDone)}</span></td>`,
+            `<td><strong>${formatPct(targetDone, targetTotal)}</strong></td>`
+        ].join("");
+        const activeClass = code === selectedLang ? ' class="selected-language"' : "";
+        return `<tr${activeClass}><th scope="row">${escapeHtml(label)}</th>${cells}</tr>`;
+    }).join("");
+
+    const jaLabel = LANGUAGES.find(([code]) => code === "ja")?.[1] ?? "日本語";
+    const firstStats = stats[LOCALIZATION_LANGS[0]];
+    const jaTotal = firstStats ? targetValues(firstStats, "Total") : 0;
+    const jaRow = `<tr class="source-language"><th scope="row">${escapeHtml(jaLabel)}</th><td>${formatNumber(jaTotal)}</td><td>---</td><td><strong>${formatPct(1, 1)}</strong></td></tr>`;
+
+    const table = `<table class="localization-table"><thead><tr>${headers}</tr></thead><tbody>${rows}${jaRow}</tbody></table>`;
+    const hint = uiNow.localizationDetailHint ? `<p class="localization-hint">${escapeHtml(uiNow.localizationDetailHint)}</p>` : "";
+    const note = uiNow.localizationNote ? `<p class="localization-note">${escapeHtml(uiNow.localizationNote)}</p>` : "";
+    localizationModalBody.innerHTML = targetBar + table + hint + note;
 }
 
 function renderLocalizationTable() {
@@ -386,42 +452,7 @@ function renderLocalizationTable() {
     localizationModalBody.innerHTML = `<p class="localization-status">${escapeHtml(loading)}</p>`;
 
     loadLocalizationStats().then((stats) => {
-        const uiNow = getUiText(selectedLang);
-        if (!uiNow) return;
-        const headers = ["language", "text", "textAi", "total"].map((key) => {
-            const label = key === "language" ? uiNow.colLanguage
-                : key === "text" ? uiNow.colText
-                : key === "textAi" ? uiNow.colTextAi
-                : uiNow.colTotal;
-            return `<th>${escapeHtml(label ?? "")}</th>`;
-        }).join("");
-
-        const formatPct = (done, total) => (total > 0 ? ((done / total) * 100).toFixed(2) : "0.00");
-        const coverageCell = (done, total) => {
-            const diff = total - done;
-            return `<td><span class="coverage-fraction">${diff}</span> <span class="coverage-pct" data-coverage-toggle>${formatPct(done, total)}%</span></td>`;
-        };
-        const rows = LANGUAGES.filter(([code]) => code !== "ja").map(([code, label]) => {
-            const s = stats[code];
-            const totalDone = s.text + s.tag + s.image;
-            const totalAll = s.textTotal + s.tagTotal + s.imageTotal;
-            const cells = [
-                coverageCell(s.text, s.textTotal),
-                coverageCell(s.textAi, s.text),
-                `<td><strong><span class="coverage-fraction">${totalAll - totalDone}</span> <span class="coverage-pct" data-coverage-toggle>${formatPct(totalDone, totalAll)}%</span></strong></td>`
-            ].join("");
-            const activeClass = code === selectedLang ? ' class="selected-language"' : "";
-            return `<tr${activeClass}><th scope="row">${escapeHtml(label)}</th>${cells}</tr>`;
-        }).join("");
-
-        const jaLabel = LANGUAGES.find(([code]) => code === "ja")?.[1] ?? "日本語";
-        const jaTextTotal = stats[LOCALIZATION_LANGS[0]]?.textTotal ?? 0;
-        const jaRow = `<tr class="source-language"><th scope="row">${escapeHtml(jaLabel)}</th><td>${jaTextTotal}</td><td>---</td><td><strong>100.00%</strong></td></tr>`;
-
-        const table = `<table class="localization-table"><thead><tr>${headers}</tr></thead><tbody>${rows}${jaRow}</tbody></table>`;
-        const hint = uiNow.localizationDetailHint ? `<p class="localization-hint">${escapeHtml(uiNow.localizationDetailHint)}</p>` : "";
-        const note = uiNow.localizationNote ? `<p class="localization-note">${escapeHtml(uiNow.localizationNote)}</p>` : "";
-        localizationModalBody.innerHTML = table + hint + note;
+        paintLocalizationTable(stats);
     }).catch((error) => {
         console.error("无法加载 texts.xml：", error);
         const uiNow = getUiText(selectedLang);
@@ -468,6 +499,15 @@ localizationButton.addEventListener("click", () => {
 });
 
 localizationModalBody.addEventListener("click", (event) => {
+    const targetBtn = event.target.closest("[data-target]");
+    if (targetBtn) {
+        const target = targetBtn.dataset.target;
+        if (LOCALIZATION_TARGETS.includes(target) && target !== localizationTarget) {
+            localizationTarget = target;
+            loadLocalizationStats().then((stats) => paintLocalizationTable(stats));
+        }
+        return;
+    }
     if (event.target.closest("[data-coverage-toggle]")) {
         localizationModalBody.classList.toggle("hide-fraction");
     }
