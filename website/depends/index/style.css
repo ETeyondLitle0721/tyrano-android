@@ -421,3 +421,23 @@ header p {
 .coverage-fraction {
     color: var(--muted);
 }
+
+.hide-fraction .coverage-fraction {
+    display: none;
+}
+
+.coverage-pct {
+    cursor: pointer;
+    border-bottom: 1px dashed var(--muted);
+}
+
+.coverage-pct:hover {
+    color: var(--accent);
+}
+
+.localization-hint {
+    color: var(--muted);
+    font-size: 12px;
+    line-height: 1.6;
+    margin: 10px 0 12px;
+}

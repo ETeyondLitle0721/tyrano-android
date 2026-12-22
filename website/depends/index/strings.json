@@ -299,6 +299,18 @@
 		"es": "Cobertura = entradas traducidas / total; Participación de IA = entradas traducidas mediante API (IA) / entradas de texto traducidas; el japonés es el idioma original y no se cuenta.",
 		"pt-br": "Cobertura = entradas traduzidas / total; Participação de IA = entradas traduzidas via API (IA) / entradas de texto traduzidas; o japonês é o idioma original e não é contado."
 	},
+	"localizationDetailHint": {
+		"zh-hans": "提示：点击任意百分数可切换显示/隐藏详细占比（已译/总数）。",
+		"zh-hant": "提示：點擊任意百分數可切換顯示/隱藏詳細占比（已譯/總數）。",
+		"en": "Tip: Click any percentage to show/hide the detailed ratio (translated/total).",
+		"ja": "ヒント：いずれかのパーセンテージをクリックすると、詳細な割合（翻訳済み/総数）の表示/非表示を切り替えられます。",
+		"ko": "팁: 백분율을 클릭하면 상세 비율(번역됨/전체)을 표시/숨길 수 있습니다.",
+		"ru": "Подсказка: нажмите на любой процент, чтобы показать/скрыть подробное соотношение (переведено/всего).",
+		"de": "Tipp: Klicken Sie auf einen beliebigen Prozentsatz, um das detaillierte Verhältnis (übersetzt/gesamt) ein- oder auszublenden.",
+		"fr": "Astuce : cliquez sur un pourcentage pour afficher/masquer le ratio détaillé (traduit/total).",
+		"es": "Consejo: haga clic en cualquier porcentaje para mostrar/ocultar la proporción detallada (traducido/total).",
+		"pt-br": "Dica: clique em qualquer porcentagem para mostrar/ocultar a proporção detalhada (traduzido/total)."
+	},
 	"colLanguage": {
 		"zh-hans": "语言",
 		"zh-hant": "語言",

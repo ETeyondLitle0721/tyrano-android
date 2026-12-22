@@ -396,7 +396,7 @@ function renderLocalizationTable() {
 
         const coverageCell = (done, total) => {
             const pct = total > 0 ? Math.round((done / total) * 100) : 0;
-            return `<td><span class="coverage-fraction">${done}/${total}</span> ${pct}%</td>`;
+            return `<td><span class="coverage-fraction">${done}/${total}</span> <span class="coverage-pct" data-coverage-toggle>${pct}%</span></td>`;
         };
         const rows = LANGUAGES.filter(([code]) => code !== "ja").map(([code, label]) => {
             const s = stats[code];
@@ -406,15 +406,16 @@ function renderLocalizationTable() {
             const cells = [
                 coverageCell(s.text, s.textTotal),
                 coverageCell(s.textAi, s.text),
-                `<td><strong><span class="coverage-fraction">${totalDone}/${totalAll}</span> ${totalPct}%</strong></td>`
+                `<td><strong><span class="coverage-fraction">${totalDone}/${totalAll}</span> <span class="coverage-pct" data-coverage-toggle>${totalPct}%</span></strong></td>`
             ].join("");
             const activeClass = code === selectedLang ? ' class="selected-language"' : "";
             return `<tr${activeClass}><th scope="row">${escapeHtml(label)}</th>${cells}</tr>`;
         }).join("");
 
         const table = `<table class="localization-table"><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+        const hint = uiNow.localizationDetailHint ? `<p class="localization-hint">${escapeHtml(uiNow.localizationDetailHint)}</p>` : "";
         const note = uiNow.localizationNote ? `<p class="localization-note">${escapeHtml(uiNow.localizationNote)}</p>` : "";
-        localizationModalBody.innerHTML = table + note;
+        localizationModalBody.innerHTML = table + hint + note;
     }).catch((error) => {
         console.error("无法加载 texts.xml：", error);
         const uiNow = getUiText(selectedLang);
@@ -432,6 +433,12 @@ localizationButton.addEventListener("click", () => {
     localizationModalOpen = true;
     localizationModal.hidden = false;
     renderLocalizationTable();
+});
+
+localizationModalBody.addEventListener("click", (event) => {
+    if (event.target.closest("[data-coverage-toggle]")) {
+        localizationModalBody.classList.toggle("hide-fraction");
+    }
 });
 
 localizationModalClose.addEventListener("click", closeLocalizationModal);
