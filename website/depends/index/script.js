@@ -31,6 +31,7 @@ const TEXT_XML_NS = "urn:tyrano-android:translations:1";
 const LOCALIZATION_LANGS = LANGUAGES.filter(([code]) => code !== "ja").map(([code]) => code);
 let localizationStatsPromise = null;
 let localizationModalOpen = false;
+let savedScrollY = 0;
 
 async function loadUiStrings() {
     const response = await fetch("./depends/index/strings.json");
@@ -233,6 +234,7 @@ const startButton = document.getElementById("start");
 const alwaysButton = document.getElementById("always-this-way");
 const manageButton = document.getElementById("manage-saves");
 const localizationButton = document.getElementById("localization-progress");
+const launcherMain = document.querySelector("main.launcher");
 const localizationModal = document.getElementById("localization-modal");
 const localizationModalTitle = document.getElementById("localization-modal-title");
 const localizationModalClose = document.getElementById("localization-modal-close");
@@ -424,14 +426,40 @@ function renderLocalizationTable() {
     });
 }
 
+function lockBodyScroll() {
+    savedScrollY = window.scrollY || window.pageYOffset || 0;
+    document.body.style.position = "fixed";
+    document.body.style.top = `-${savedScrollY}px`;
+    document.body.style.left = "0";
+    document.body.style.right = "0";
+    document.body.style.width = "100%";
+    document.body.classList.add("modal-open");
+}
+
+function unlockBodyScroll() {
+    document.body.style.position = "";
+    document.body.style.top = "";
+    document.body.style.left = "";
+    document.body.style.right = "";
+    document.body.style.width = "";
+    document.body.classList.remove("modal-open");
+    window.scrollTo(0, savedScrollY);
+}
+
 function closeLocalizationModal() {
     localizationModalOpen = false;
     localizationModal.hidden = true;
+    launcherMain.inert = false;
+    unlockBodyScroll();
+    localizationButton.focus();
 }
 
 localizationButton.addEventListener("click", () => {
     localizationModalOpen = true;
+    launcherMain.inert = true;
+    lockBodyScroll();
     localizationModal.hidden = false;
+    localizationModalClose.focus();
     renderLocalizationTable();
 });
 
@@ -445,6 +473,15 @@ localizationModalClose.addEventListener("click", closeLocalizationModal);
 localizationModal.addEventListener("click", (event) => {
     if (event.target === localizationModal) closeLocalizationModal();
 });
+
+const blockScrollOutsideModal = (event) => {
+    if (!localizationModal.contains(event.target) || event.target === localizationModal) {
+        event.preventDefault();
+    }
+};
+localizationModal.addEventListener("wheel", blockScrollOutsideModal, { passive: false });
+localizationModal.addEventListener("touchmove", blockScrollOutsideModal, { passive: false });
+
 document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && localizationModalOpen) closeLocalizationModal();
 });
