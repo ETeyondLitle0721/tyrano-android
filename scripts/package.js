@@ -126,7 +126,8 @@ fs.mkdirSync(ANDROID_ASSETS_DIR, { recursive: true });
 fs.cpSync(WEBSITE_DIR, ANDROID_ASSETS_DIR, {
     recursive: true,
     filter(source) {
-        return !source.split(path.sep).some((part) => part === ".DS_Store");
+        const relative = path.relative(WEBSITE_DIR, source).split(path.sep);
+        return !relative.includes(".DS_Store") && relative[0] !== "dexopt";
     }
 });
 

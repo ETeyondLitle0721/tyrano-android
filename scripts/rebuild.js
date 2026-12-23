@@ -93,6 +93,11 @@ function extractApkAssets(apkPath, destination) {
                     return;
                 }
 
+                if (relative === "dexopt" || relative.startsWith("dexopt/")) {
+                    zipFile.readEntry();
+                    return;
+                }
+
                 const target = path.resolve(destination, ...relative.split("/"));
                 if (!target.startsWith(`${path.resolve(destination)}${path.sep}`)) {
                     logger.twarn("跳过 APK 中越界的 assets 路径:", entry.fileName);
